@@ -30,6 +30,9 @@
     <script>
         (function () {
             var queuedTarget = '';
+            var activeProjectLoad = '';
+            var projectReady = Object.create(null);
+            var projectPromises = Object.create(null);
             var targetNames = {
                 animation: 'ANIMATION',
                 film: 'FILM',
@@ -55,6 +58,10 @@
                 if (label) {
                     label.textContent = targetNames[targetId] || 'PORTFOLIO';
                 }
+                var loadingText = overlay.querySelector('[data-project-loading-text]');
+                if (loadingText) {
+                    loadingText.textContent = '项目图片与封面正在加载，请稍候';
+                }
                 overlay.classList.add('is-active');
                 overlay.setAttribute('aria-hidden', 'false');
             }
@@ -66,6 +73,87 @@
                 }
                 overlay.classList.remove('is-active');
                 overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            function afterDocumentReady() {
+                if (document.readyState !== 'loading') {
+                    return Promise.resolve();
+                }
+
+                return new Promise(function (resolve) {
+                    document.addEventListener('DOMContentLoaded', resolve, { once: true });
+                });
+            }
+
+            function waitForImageElement(image) {
+                return new Promise(function (resolve) {
+                    if (image.complete) {
+                        resolve();
+                        return;
+                    }
+
+                    image.addEventListener('load', resolve, { once: true });
+                    image.addEventListener('error', resolve, { once: true });
+                });
+            }
+
+            function preloadImageUrl(url) {
+                return new Promise(function (resolve) {
+                    var image = new Image();
+                    image.decoding = 'async';
+                    image.addEventListener('load', resolve, { once: true });
+                    image.addEventListener('error', resolve, { once: true });
+                    image.src = url;
+
+                    if (image.complete) {
+                        resolve();
+                    }
+                });
+            }
+
+            function prepareProject(targetId) {
+                if (projectReady[targetId]) {
+                    return Promise.resolve();
+                }
+
+                if (projectPromises[targetId]) {
+                    return projectPromises[targetId];
+                }
+
+                projectPromises[targetId] = afterDocumentReady().then(function () {
+                    return new Promise(function (resolve) {
+                        window.requestAnimationFrame(resolve);
+                    });
+                }).then(function () {
+                    var targetPage = document.getElementById(targetId + '-page');
+                    if (!targetPage) {
+                        return;
+                    }
+
+                    var images = Array.from(targetPage.querySelectorAll('img'));
+                    images.forEach(function (image) {
+                        image.loading = 'eager';
+                    });
+
+                    var posterUrls = Array.from(new Set(
+                        Array.from(targetPage.querySelectorAll('video[poster]')).map(function (video) {
+                            return video.poster || video.getAttribute('poster');
+                        }).filter(Boolean)
+                    ));
+
+                    var tasks = images.map(waitForImageElement)
+                        .concat(posterUrls.map(preloadImageUrl));
+
+                    if (targetId === 'weibo' && typeof window.prepareWeiboGalleryImages === 'function') {
+                        tasks.push(window.prepareWeiboGalleryImages());
+                    }
+
+                    return Promise.all(tasks);
+                }).then(function () {
+                    projectReady[targetId] = true;
+                });
+
+                return projectPromises[targetId];
             }
 
             function openQueuedProject() {
@@ -93,23 +181,48 @@
                 queuedTarget = '';
             }
 
+            function openProjectWhenReady(targetId) {
+                if (activeProjectLoad) {
+                    return;
+                }
+
+                activeProjectLoad = targetId;
+                queuedTarget = targetId;
+                showLoading(targetId);
+
+                prepareProject(targetId).then(function () {
+                    if (queuedTarget === targetId) {
+                        openQueuedProject();
+                        window.requestAnimationFrame(function () {
+                            window.requestAnimationFrame(function () {
+                                hideLoading();
+                                activeProjectLoad = '';
+                            });
+                        });
+                    }
+                });
+            }
+
             document.addEventListener('click', function (event) {
                 var link = event.target.closest && event.target.closest('.hero-nav-item[href^="#"]');
-                if (!link || document.readyState === 'complete') {
+                if (!link) {
                     return;
                 }
 
                 var targetId = link.getAttribute('href').slice(1);
-                showLoading(targetId);
 
-                if (document.readyState === 'loading') {
+                if (!projectReady[targetId]) {
                     event.preventDefault();
-                    queuedTarget = targetId;
+                    event.stopImmediatePropagation();
+                    openProjectWhenReady(targetId);
                 }
             }, true);
 
-            document.addEventListener('DOMContentLoaded', openQueuedProject);
-            window.addEventListener('load', hideLoading);
+            window.addEventListener('load', function () {
+                if (!activeProjectLoad) {
+                    hideLoading();
+                }
+            });
         }());
     </script>
 
@@ -1080,7 +1193,7 @@ The animation's warm tone and playful visual design are intended to make this me
     <script src="particle-background.js?v=20260804-staggeredleaves1"></script>
     <script src="rain-effect.js?v=20260805-liquidresume1"></script>
     <script src="atmosphere-background.js?v=20260804-novertical1"></script>
-    <script src="weibo-path-gallery.js?v=20260805-weibodrawer2"></script>
+    <script src="weibo-path-gallery.js?v=20260805-weiboload1"></script>
     <script src="australian-fan-gallery.js?v=20260805-seeklock1"></script>
     <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
     <script src="script.js?v=20260805-bookcleanup1"></script>

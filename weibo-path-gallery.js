@@ -30,6 +30,57 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const items = Array.from(gallery.querySelectorAll('.weibo-path-item'));
+    let galleryImagesReady = false;
+    let galleryImagesPromise = null;
+
+    function waitForGalleryImage(image) {
+        return new Promise(function (resolve) {
+            if (image.complete && image.naturalWidth) {
+                resolve();
+                return;
+            }
+
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', resolve, { once: true });
+        });
+    }
+
+    function prepareWeiboGalleryImages() {
+        if (galleryImagesReady) {
+            return Promise.resolve();
+        }
+
+        if (galleryImagesPromise) {
+            return galleryImagesPromise;
+        }
+
+        const initialImages = items.map(function (item) {
+            return item.querySelector('img');
+        }).filter(Boolean);
+
+        initialImages.forEach(function (image) {
+            image.loading = 'eager';
+        });
+
+        galleryImagesPromise = Promise.all(initialImages.map(waitForGalleryImage)).then(function () {
+            galleryImagesReady = true;
+            gallery.classList.add('is-media-ready');
+        });
+
+        return galleryImagesPromise;
+    }
+
+    window.prepareWeiboGalleryImages = prepareWeiboGalleryImages;
+    window.isWeiboGalleryReady = function () {
+        return galleryImagesReady;
+    };
+
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(prepareWeiboGalleryImages, { timeout: 2600 });
+    } else {
+        window.setTimeout(prepareWeiboGalleryImages, 1200);
+    }
+
     const allMediaPaths = Array.from({ length: 90 }, function (_, index) {
         return './images/weibo/weibo-' + String(index + 1).padStart(3, '0') + '.jpg';
     });
@@ -84,11 +135,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
         drawerVideos.forEach(function (video) {
             if (video.dataset.src && !video.getAttribute('src')) {
+                video.preload = 'metadata';
                 video.src = video.dataset.src;
                 video.load();
             }
         });
         drawerVideosHydrated = true;
+    }
+
+    const pageActivityObserver = new MutationObserver(function () {
+        if (page.classList.contains('active')) {
+            hydrateDrawerVideos();
+        }
+    });
+
+    pageActivityObserver.observe(page, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
+
+    if (page.classList.contains('active')) {
+        hydrateDrawerVideos();
     }
 
     function setVideoDrawer(open) {
