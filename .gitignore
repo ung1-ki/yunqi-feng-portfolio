@@ -1,0 +1,26 @@
+# Local working material and generated files
+backups/
+tmp/
+*.partial
+*.ply
+script_backup.js
+CODEX_HANDOFF.md
+INTERACTION_INVENTORY.md
+
+# Large videos are hosted as GitHub Release assets instead of Git blobs.
+video/2.1.MP4
+video/2.2.MP4
+video/2.21.MP4
+video/2.3.MP4
+video/2.31.MP4
+video/2.4.MP4
+video/2.5.MP4
+video/pathway-traces.mp4
+video/sunspots.mp4
+videos/weibo/campaign-teaser.mp4
+videos/weibo/kol-vlog.mp4
+videos/weibo/tourism-marathon-film.mp4
+
+# Operating-system metadata
+Thumbs.db
+Desktop.ini

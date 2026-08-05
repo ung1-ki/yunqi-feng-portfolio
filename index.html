@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人作品集</title>
+    <link rel="stylesheet" href="styles.css?v=20260805-mobilegate6">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="project-loading-overlay" data-project-loading aria-live="polite" aria-hidden="true">
+        <div class="project-loading-panel">
+            <p class="project-loading-label" data-project-loading-label>PORTFOLIO</p>
+            <div class="project-loading-copy">
+                <span data-project-loading-text>项目资源加载中</span>
+                <span class="project-loading-state">LOADING</span>
+            </div>
+            <div class="project-loading-track" aria-hidden="true">
+                <span class="project-loading-scan"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var queuedTarget = '';
+            var targetNames = {
+                animation: 'ANIMATION',
+                film: 'FILM',
+                modeling: 'MODELING',
+                script: 'SCRIPT',
+                internship: 'SF EXPRESS',
+                weibo: 'SINA WEIBO',
+                australian: 'AUSTRALIAN INFLUENCER GUILD',
+                joyy: 'JOYY · BIGO'
+            };
+
+            function getOverlay() {
+                return document.querySelector('[data-project-loading]');
+            }
+
+            function showLoading(targetId) {
+                var overlay = getOverlay();
+                if (!overlay) {
+                    return;
+                }
+
+                var label = overlay.querySelector('[data-project-loading-label]');
+                if (label) {
+                    label.textContent = targetNames[targetId] || 'PORTFOLIO';
+                }
+                overlay.classList.add('is-active');
+                overlay.setAttribute('aria-hidden', 'false');
+            }
+
+            function hideLoading() {
+                var overlay = getOverlay();
+                if (!overlay) {
+                    return;
+                }
+                overlay.classList.remove('is-active');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            function openQueuedProject() {
+                if (!queuedTarget) {
+                    return;
+                }
+
+                var hero = document.querySelector('.hero');
+                var contentArea = document.getElementById('content-area');
+                var backToHome = document.getElementById('back-to-home');
+                var targetPage = document.getElementById(queuedTarget + '-page');
+
+                if (!hero || !contentArea || !backToHome || !targetPage) {
+                    return;
+                }
+
+                hero.style.display = 'none';
+                contentArea.classList.add('active');
+                backToHome.classList.add('active');
+                document.querySelectorAll('.project-page').forEach(function (page) {
+                    page.classList.remove('active');
+                });
+                targetPage.classList.add('active');
+                window.scrollTo(0, 0);
+                queuedTarget = '';
+            }
+
+            document.addEventListener('click', function (event) {
+                var link = event.target.closest && event.target.closest('.hero-nav-item[href^="#"]');
+                if (!link || document.readyState === 'complete') {
+                    return;
+                }
+
+                var targetId = link.getAttribute('href').slice(1);
+                showLoading(targetId);
+
+                if (document.readyState === 'loading') {
+                    event.preventDefault();
+                    queuedTarget = targetId;
+                }
+            }, true);
+
+            document.addEventListener('DOMContentLoaded', openQueuedProject);
+            window.addEventListener('load', hideLoading);
+        }());
+    </script>
+
+
+    <!-- 主视觉区域 -->
+    <section class="hero">
+        <div class="hero-atmosphere" aria-hidden="true">
+            <span class="atmosphere-haze atmosphere-haze-rose"></span>
+            <span class="atmosphere-haze atmosphere-haze-moss"></span>
+            <span class="atmosphere-light-beam"></span>
+            <span class="atmosphere-foliage atmosphere-foliage-left"></span>
+            <span class="atmosphere-foliage atmosphere-foliage-right"></span>
+        </div>
+        <canvas class="hero-particle-canvas" aria-hidden="true"></canvas>
+        <canvas class="hero-rain-canvas" aria-hidden="true"></canvas>
+        <div class="mobile-only-gate" aria-label="手机端访问提示">
+            <div class="mobile-only-gate-content">
+                <p class="mobile-only-gate-copy">未开发手机端，请在电脑端查看</p>
+                <a class="mobile-only-gate-email" href="mailto:814278859@qq.com">联系邮箱：814278859@qq.com</a>
+            </div>
+        </div>
+        <!-- 中央导航区域 -->
+        <div class="hero-content">
+            <div class="hero-navigation">
+                <a href="#animation" class="hero-nav-item">
+                    <span class="nav-text-en">Animation</span>
+                    <span class="nav-text-cn">动画</span>
+                </a>
+                <a href="#film" class="hero-nav-item">
+                    <span class="nav-text-en">Film</span>
+                    <span class="nav-text-cn">影视</span>
+                </a>
+                <a href="#modeling" class="hero-nav-item">
+                    <span class="nav-text-en">Modeling & Game Environment Design</span>
+                    <span class="nav-text-cn">建模与游戏环境设计</span>
+                </a>
+                <a href="#script" class="hero-nav-item">
+                    <span class="nav-text-en">Script</span>
+                    <span class="nav-text-cn">剧本</span>
+                </a>
+            </div>
+
+            <div class="hero-info">
+                <p class="hero-name"><span class="hero-name-en">Yunqi Feng</span><span class="hero-name-cn">冯云琪</span></p>
+                <div class="hero-education-entry">
+                    <p class="hero-education">UNSW Bachelor of Media - Screen Production</p>
+                    <p class="hero-education-cn">毕业于新南威尔士大学 媒体学士-影视制作专业</p>
+                </div>
+                <div class="hero-education-entry">
+                    <p class="hero-education">HKUST(GZ) MFA in Computational Arts</p>
+                    <p class="hero-education-cn">就读于香港科技大学广州校区 信息枢纽-计算艺术</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧图片区域（带About Me文字覆盖） -->
+        <aside class="internship-navigation" aria-label="实习经历导航">
+            <div class="internship-portfolio-heading">
+                <h1 class="internship-portfolio-title">Portfolio</h1>
+                <p class="internship-portfolio-subtitle">个人作品集</p>
+            </div>
+            <div class="internship-nav-heading">
+                <span class="internship-nav-title">Internship</span>
+                <span class="internship-nav-title-cn">实习经历</span>
+            </div>
+            <a href="#internship" class="hero-nav-item internship-company-item">
+                <span class="nav-text-en">SF Express</span>
+                <span class="nav-text-cn">顺丰速运</span>
+            </a>
+            <a href="#weibo" class="hero-nav-item internship-company-item">
+                <span class="nav-text-en">Sina Weibo</span>
+                <span class="nav-text-cn">新浪微博</span>
+            </a>
+            <a href="#australian" class="hero-nav-item internship-company-item">
+                <span class="nav-text-en">Australian Influencer Guild</span>
+                <span class="nav-text-cn">澳大利亚影响者公会</span>
+            </a>
+            <a href="#joyy" class="hero-nav-item internship-company-item">
+                <span class="nav-text-en">JOYY · BIGO</span>
+                <span class="nav-text-cn">欢聚集团 · BIGO</span>
+            </a>
+        </aside>
+
+        <div class="hero-image-section">
+            <div class="hero-image-container">
+                <img loading="lazy" decoding="async" src="./images/zipai2.jpg" alt="个人照片" class="hero-image">
+                <button class="about-trigger" type="button" aria-label="打开 About Me">
+                    <span>About Me</span>
+                </button>
+                <!-- About Me 文字覆盖 -->
+                <div class="contact-overlay">
+                    <div class="about-copy-group">
+                        <h2 class="contact-title">About Me</h2>
+                        <div class="self-intro">
+                            <div class="intro-text-container">
+                                <p class="intro-text">Hi, I'm Yuki, a media student specializing in screen and sound production. I'm skilled in multimedia technology and not limited by traditional film storytelling methods. I've been committed to integrating 2D and 3D animation, exploring the combination of virtual and reality to create highly personalized, diverse visual film works. For example, inspired by the 2025 Cologne Game Show's award-winning domestic 3D interactive game Love and Deep Space, I created a series of AI voice-cloning walkthrough videos for role-playing content. As a gaming walkthrough blogger, I deeply hope that film and gaming content like this can bring the public a unique emotional entertainment experience. This is also what I aspire to achieve and pursue in the future.</p>
+                                <p class="intro-text-cn" lang="zh-CN">你好，我是 Yuki，一名专注于屏幕与声音制作的媒体专业学生。我擅长运用多媒体技术进行创作，并持续探索二维动画、三维动画与现实影像的结合，希望以更具个人表达的方式拓展传统影视叙事。受到《恋与深空》等互动作品的启发，我也尝试制作角色向 AI 声音克隆攻略视频。未来，我希望继续连接影视、动画与游戏内容，为观众创造独特而富有情感的娱乐体验。</p>
+                            </div>
+                        </div>
+                    </div>
+                                          <div class="social-links">
+                          <a href="https://www.xiaohongshu.com/user/profile/5ef3971700000000010024f0?xsec_token=ABu6l8H80CosH3iBedz0TBum77D8VWZSsjQLldf5KbMOo%3D&xsec_source=pc_search" target="_blank" class="social-link xiaohongshu">
+                              <span class="social-text" style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);"><strong>小红书</strong> Xiaohongshu</span>
+                          </a>
+                          <a href="https://b23.tv/HllaiuQ" target="_blank" class="social-link bilibili">
+                              <span class="social-text" style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);"><strong>哔哩哔哩</strong> Bilibili</span>
+                          </a>
+                      </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 内容显示区域 -->
+    <div id="content-area" class="content-area">
+                        <a href="#" class="back-to-home" id="back-to-home">← Back to Home</a>
+        
+        <!-- 动画项目页面 -->
+        <div id="animation-page" class="project-page">
+            <section id="animation" class="section animation-section">
+                <div class="container">
+                    <h2 class="section-title">Animation Works</h2>
+
+                    <!-- 《悉尼沿途》AE动画 -->
+                    <div class="animation-block">
+                        <div class="video-statement-container">
+                            <div class="artist-statement">
+                                <h4 class="statement-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Artist Statement</h4>
+                                <div class="statement-content">
+                                    <p class="statement-text" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">This work is my personal visual archive of campus days in Sydney, fully produced with Adobe After Effects. Inspired by the narrative style of Tencent documentaries and international collage visual art, it combines footage I captured myself, online reference materials, and my original hand-drawn elements.</p>
+                                    <p class="statement-text" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Completed under an intense tight schedule, it preserves raw, unpolished textures. Using fragmented collage visuals assembled entirely in AE, I document my overseas study journey and preserve precious memories left along my student pathway.</p>
+                                </div>
+                            </div>
+                            <div class="video-section">
+                                <video id="video-pathway-traces" class="artwork-video" controls preload="none" poster="./video/posters/pathway-traces.jpg">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/pathway-traces.mp4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                                <div class="video-info">
+                                    <p class="video-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">《悉尼沿途》Pathway Traces</p>
+                                    <p class="video-technique" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Adobe After Effects | 2025</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 第一大板块：《混沌》视频作品 -->
+                    <div class="animation-block">
+                        <div class="video-statement-container">
+                            <div class="video-section">
+                                <video id="video-chaos" class="artwork-video" controls preload="none" poster="./video/posters/animation-chaos.jpg">
+                                    <source src="./video/chaos.mp4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                                <div class="video-info">
+                                    <p class="video-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">《混沌》Chaos</p>
+                                    <p class="video-technique" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">After Effects | 2024</p>
+                                </div>
+                            </div>
+                            <div class="artist-statement">
+                                <h4 class="statement-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Artist Statement</h4>
+                                <div class="statement-content">
+                                    <p class="statement-text" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">"Chaos" is my personal independent work from a group assignment, presenting a visual critique of contemporary people's confusion about the future and lack of hope for life. Starting from the protagonist's soul as the focal point, it looks back at its former self, reflects on the present, and finally awakens in chaos, returning to real life to begin a new chapter.</p>
+                                    <p class="statement-text" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">I adopted a 2D combined with 3D presentation format to correspond the virtual nature of ghosts with human reality, expressing that although ghosts are virtual and non-existent, in my visual presentation, they are three-dimensional and possess consciousness, which ultimately enables them to transform back into real humans.</p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第二大板块：《光影》视频作品 -->
+                    <div class="animation-block">
+                        <div class="video-statement-container">
+                            <div class="artist-statement">
+                                <h4 class="statement-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Artist Statement</h4>
+                                <div class="statement-content">
+                                    <p class="statement-text" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">"Bloom & Wither" is presented in an abstract linear artistic form, expressing my personal perspective on external pressures. Like being nurtured and growing up like a flower, I still must leave my comfort zone to seek my own path in life. On this journey, I navigate through hardships, like a fish swimming aimlessly in the ocean depths, until I finally find a way to leap out of the fishpond and return to the sea. When difficulties arise, they are like the carp trying to leap over the Dragon Gate - it takes countless attempts to break through, and only then can one find their way back home.</p>
+                                </div>
+                            </div>
+                            <div class="video-section">
+                                <video id="video-line" class="artwork-video" controls preload="none" poster="./video/posters/animation-line.jpg">
+                                    <source src="./video/Line.mp4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                                <div class="video-info">
+                                    <p class="video-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">《盛开与凋零》Bloom & Wither</p>
+                                    <p class="video-technique" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Adobe Animate | 2024</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第三大板块：《流动》视频作品 -->
+                    <div class="animation-block">
+                        <div class="video-statement-container">
+                            <div class="video-section">
+                                <video id="video-anim2" class="artwork-video" controls preload="none" poster="./video/posters/animation-sleepyhead.jpg?v=frame3">
+                                    <source src="./video/Anim2.mp4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                                <div class="video-info">
+                                    <p class="video-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">《困倦》Sleepyhead</p>
+                                    <p class="video-technique" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Photoshop | 2024</p>
+                                </div>
+                            </div>
+                            <div class="artist-statement">
+                                <h4 class="statement-title" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">Artist Statement</h4>
+                                <div class="statement-content">
+                                    <p class="statement-text" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); z-index: 10; position: relative;">My frame-by-frame animation Sleepyhead aims to create a relaxed, humorous, and engaging scene. Through gentle storytelling and subtle reflections on daily life, it builds a warm atmosphere.
+
+The core of the work centers on two little rabbits，they set out to pick carrots on the mountain, but doze off along the way, which makes them targeted by a big gray wolf. This simple plot is not just for entertainment; it quietly reminds us of the value of planning and focus when pursuing goals. It touches on a universal truth: no matter what we start to do, carelessness or excessive laziness may derail our efforts, and staying focused on our goals is crucial.
+
+The animation's warm tone and playful visual design are intended to make this message approachable, inviting viewers of all ages to resonate with the rabbits' story and reflect on their own lives.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 影视项目页面 -->
+        <div id="film-page" class="project-page">
+            <section id="film" class="section film-section">
+                <div class="container">
+                    <h2 class="section-title">Film & Video Works</h2>
+
+                    <article class="sunspots-project" aria-labelledby="sunspots-title">
+                        <header class="sunspots-project-header">
+                            <h3 id="sunspots-title">《太阳黑子》</h3>
+                            <p>Sunspots / Microfilm</p>
+                        </header>
+
+                        <div class="sunspots-media-grid">
+                            <div class="sunspots-video-panel">
+                                <video controls preload="none" poster="./video/posters/sunspots.jpg">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/sunspots.mp4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                            </div>
+
+                            <div class="sunspots-bts-collage" aria-label="Behind the scenes photography">
+                                <figure class="sunspots-bts sunspots-bts-1">
+                                    <img loading="lazy" decoding="async" src="./images/bts/sunspots/bts-01.jpg" alt="Camera and boom microphone recording an interior dialogue scene">
+                                </figure>
+                                <figure class="sunspots-bts sunspots-bts-2">
+                                    <img loading="lazy" decoding="async" src="./images/bts/sunspots/bts-02.jpg" alt="Camera operator filming actors around a dining table">
+                                </figure>
+                                <figure class="sunspots-bts sunspots-bts-3">
+                                    <img loading="lazy" decoding="async" src="./images/bts/sunspots/bts-03.jpg" alt="Close view of the camera monitor during filming">
+                                </figure>
+                                <figure class="sunspots-bts sunspots-bts-4">
+                                    <img loading="lazy" decoding="async" src="./images/bts/sunspots/bts-04.jpg" alt="Production camera framing the indoor scene">
+                                </figure>
+                                <figure class="sunspots-bts sunspots-bts-5">
+                                    <img loading="lazy" decoding="async" src="./images/bts/sunspots/bts-05.jpg" alt="Actor and camera equipment between takes">
+                                </figure>
+                                <figure class="sunspots-bts sunspots-bts-6">
+                                    <img loading="lazy" decoding="async" src="./images/bts/sunspots/bts-06.jpg" alt="Tablet and cinema camera monitoring the performance">
+                                </figure>
+                            </div>
+                        </div>
+
+                        <section class="sunspots-reflection" aria-labelledby="sunspots-reflection-title">
+                            <h4 id="sunspots-reflection-title">Production Reflection</h4>
+                            <div class="sunspots-reflection-copy">
+                                <p>After the single-location film exercise, our final microfilm went through extensive revision based on feedback from our instructor and classmates. We redesigned parts of the storyboard, replaced several scenes, and adjusted shot choices to make the narrative clearer and more engaging.</p>
+                                <p>One major change involved sound recording. Outdoor filming created background noise and inconsistent audio quality, so we moved the production entirely indoors. This significantly improved sound clarity and overall production quality. We also followed the 180-degree rule more carefully during shot–reverse-shot sequences, maintaining consistent spatial relationships between the characters.</p>
+                                <p>We switched from a single-camera setup to two cameras, which allowed us to capture different shot sizes simultaneously and provided more options during editing. However, differences in lighting and exposure created inconsistent color tones, while one camera produced noticeable image noise.</p>
+                                <p>Our cinematography also reflected the characters’ personalities. Reef, a troubled teenager, was mainly filmed with unstable handheld shots to express tension and emotional unrest. In contrast, Donald, a calm counselor, was shown through stable, fixed shots. We limited complex camera movements because the boom microphone or sound operator sometimes appeared in the frame.</p>
+                                <p>Overall, the final film demonstrates clear improvement in storytelling and technical execution. Through teamwork, feedback, and continuous revision, we achieved a satisfying result and gained valuable filmmaking experience.</p>
+                            </div>
+                        </section>
+                    </article>
+                    
+                    <!-- 第一行图片横向滚动浏览 -->
+                    <div class="film-images-scroll">
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.1.jpg" alt="影视作品1.1">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.2.jpg" alt="影视作品1.2">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.3.jpg" alt="影视作品1.3">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.4.jpg" alt="影视作品1.4">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.5.jpg" alt="影视作品1.5">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.6.jpg" alt="影视作品1.6">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.7.jpg" alt="影视作品1.7">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/1.8.jpg" alt="影视作品1.8">
+                        </div>
+                    </div>
+
+                    <!-- Find myself Artist Statement -->
+                    <div class="film-exegesis">
+                        <h3 class="exegesis-title">Find myself - Artist Statement</h3>
+                        <div class="exegesis-content">
+                            <p>This work focuses on the daily dilemmas and inner struggles of a 20-year-old college student, capturing the sense of confusion and self-exploration experienced by contemporary young people amid repetitive lives.</p>
+                            <p>The inspiration comes from observing the phenomenon of "daily alienation": the repetitive routine between campus and home, and the fading of dreams under trivialities, often lead individuals to self-doubt. This is a common mental dilemma for young people during their growth. The scene of "killing oneself in a dream" is not an attempt to depict violence, but a concrete expression of anxiety. The "self" being "killed" refers to the one whose edges have been worn down by daily life and who has forgotten their original aspirations. The dream actually serves as a subconscious reminder, prompting the protagonist to re-examine their life and find their true self.</p>
+                            <p>As a photographer, I fully recognize the implicit expression of film composition. In this work, I used symmetrical composition, foreground composition and frame composition to imply the protagonist's trapped state of mind through visual language. The work accompanies confused young people with emotional resonance, conveys the possibility of "self-awakening and reconstruction", and emphasizes that the inner desire for dreams and expectations for oneself are the forces to break through difficulties. The creation respects the authenticity of emotions and the complexity of personal growth, refuses to deliberately exaggerate anxiety, and aims to arouse the audience's thinking on the question of "how to live the life one expects".</p>
+                        </div>
+                    </div>
+
+
+
+                    <!-- 第二行图片横向滚动浏览 -->
+                    <div class="film-images-scroll">
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.1.jpg" alt="影视作品2.1">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.2.jpg" alt="影视作品2.2">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.3.jpg" alt="影视作品2.3">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.4.jpg" alt="影视作品2.4">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.5.jpg" alt="影视作品2.5">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.6.jpg" alt="影视作品2.6">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.7.png" alt="影视作品2.7">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.8.jpg" alt="影视作品2.8">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.9.png" alt="影视作品2.9">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.10.png" alt="影视作品2.10">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.11.png" alt="影视作品2.11">
+                        </div>
+                        <div class="film-image">
+                            <img loading="lazy" decoding="async" src="./images/2.12.png" alt="影视作品2.12">
+                        </div>
+                    </div>
+
+                    <!-- Ballerina Remake Exegesis -->
+                    <div class="film-exegesis">
+                        <h3 class="exegesis-title">Ballerina Remake - Exegesis</h3>
+                        <div class="exegesis-content">
+                            <p>In the film Ballerina, revenge-themed staging uses elements like space, camera angles, and lighting to shape emotions, making this film a valuable study reference. For instance, the bright stage contrasts sharply with the dark backstage, reflecting the avenger's inner struggle. Scenes shift abruptly from cheerful conversation to dark, solitary moments, creating tension, while cool-toned lighting deepens hostility, and the music's rhythm heightens dramatic conflict. What we aimed to achieve was not only to remake this film but also to capture and replicate its atmosphere. Judging by the final result, it seems we succeeded.</p>
+                            <p>Beyond these aspects, I also love the film because I learned a lot about camera movements, like the dolly shot. I now understand how to set up and use it, which is quite a task, and I'm thrilled I mastered it. Additionally, I'm glad to have contributed to the team in multiple ways. Besides working as the cinematographer, I also took on the role of casting director, selecting a suitable lead actress. I provided a filming location at my home, assisted the editor with dialogue sound editing, and helped the director with creating storyboards. Each of these areas has truly added to my well-rounded understanding of filmmaking and teamwork.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 建模与游戏环境设计项目页面 -->
+        <div id="modeling-page" class="project-page">
+            <section id="modeling" class="section modeling-section">
+                <div class="container">
+                                                <h2 class="section-title">Modeling & Game Environment Design</h2>
+                    
+                    <div class="modeling-works">
+                                                <div class="modeling-work-item" data-aos="fade-up">
+                            <div class="modeling-content">
+                                <h3 class="modeling-title">Bauhaus Mushroom Lamp</h3>
+                                <p class="modeling-description">3D Modeling Design | Created by Maya.</p>
+                            </div>
+                            <div class="modeling-images">
+                                <div class="modeling-image square">
+                                    <img loading="lazy" decoding="async" src="./images/1.jpg" alt="建模过程1">
+                                </div>
+                                <div class="modeling-image wide">
+                                    <img loading="lazy" decoding="async" src="./images/2.jpg" alt="建模过程2">
+                                </div>
+                            </div>
+                            <div class="modeling-description-text">
+                                <p>The Bauhaus Mushroom Lamp is a project that embodies the core principles of Bauhaus design: simplicity, functionality, and geometric purity, while presenting a modern, inviting aesthetic. Designed as a cozy nightlight, it aims to create a warm and comfortable atmosphere with its minimalist form, featuring clean lines and basic shapes.</p>
+                                <p>The design process began with conceptual exploration, sketching ideas that aligned with Bauhaus philosophy. Initially, the design was more complex, which conflicted with the movement's emphasis on simplicity. Through revision, the design was simplified, focusing on geometric shapes such as circles, squares, and rectangles, bringing it closer to the Bauhaus ideal.</p>
+                                <p>Research into Bauhaus lighting designs, particularly the Wagenfeld Lamp, provided further understanding of the movement's focus on merging form and function. This reinforced the belief that design should be both visually appealing and functional.</p>
+                                <p>The 3D modeling phase involved simplifying the design to meet Bauhaus principles. The lamp, initially bulkier, was refined to emphasize clean and subtle details. A key challenge was achieving the desired glow in the mushroom top, which was solved by experimenting with glass and plastic to create a warm, soft light effect that aligns with the intended cozy atmosphere.</p>
+                            </div>
+                        </div>
+                        
+                                                                            <div class="modeling-work-item" data-aos="fade-up" data-aos-delay="200">
+                            <div class="modeling-content">
+                                <h3 class="modeling-title">Dragon Nest</h3>
+                                <p class="modeling-description">Game Environment Design | Created by Maya & UE5.</p>
+                            </div>
+                            <div class="modeling-content-layout-game">
+                                <div class="modeling-images-game">
+                                    <div class="game-image">
+                                        <img loading="lazy" decoding="async" src="./images/4.jpg" alt="游戏环境1">
+                                    </div>
+                                    <div class="game-image">
+                                        <img loading="lazy" decoding="async" src="./images/5.jpg" alt="游戏环境2">
+                                    </div>
+                                    <div class="game-video">
+                                        <video id="video-game" controls preload="none" poster="./video/posters/game-environment-66s.jpg?v=frame66">
+                                            <source src="./video/1.MP4" type="video/mp4">
+                                            您的浏览器不支持视频播放。
+                                        </video>
+                                    </div>
+                                </div>
+                                <div class="modeling-description-text">
+                                    <p>In creating the Dragon Nest game environment, several challenges emerged, but with patience and persistence, they were resolved. One issue involved imported assets appearing without textures, so I dedicated time to reapply materials to restore their visual integrity. As the project progressed, I used a filter to identify and delete unused assets to optimize memory usage. However, this caused some textures to appear blurry or distorted. While some textures recovered automatically, others required me to replace materials.</p>
+                                    <p>For the moving flags, my initial attempt using blueprints was unsuccessful. After further experimentation, I successfully used a skeletal mesh to animate the flags, achieving a more natural movement. I am grateful to my teacher for guiding me to this solution. Another issue arose with the flag model, which was invisible from the backside. Initially, I placed a flipped version as a workaround, but later I resolved the problem by adjusting the material.</p>
+                                    <p>A final challenge involved a crystal asset that didn't align with the realistic fantasy theme due to its overly bright, glowing appearance. I modified the blueprint of the crystal, adjusting its brightness to better fit the overall theme. Through these problem-solving processes, I not only overcame technical hurdles but also enhanced my understanding of game environment creation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 实习作品项目页面 -->
+        <div id="internship-page" class="project-page">
+            <section id="internship" class="section internship-section">
+                <div class="container">
+                    <!-- 顺丰Logo -->
+                    <div class="sf-logo">
+                        <img loading="lazy" decoding="async" src="./images/shun.png" alt="顺丰Logo" class="sf-logo-img">
+                    </div>
+                    
+                    <h2 class="section-title">Internship Projects</h2>
+                    
+                    <!-- 实习项目视频 -->
+                    <div class="internship-videos">
+                        <!-- 开场视频一 -->
+                        <div class="internship-video-item">
+                            <div class="video-container">
+                                <video id="video-internship-1" controls preload="none" poster="./video/posters/sf-opening-1.jpg?v=brandroad">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.1.MP4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                            </div>
+                            <div class="video-title-external">
+                                <h3 class="video-title-cn">开场视频一：炽热如初 勇立潮头</h3>
+                                <p class="video-title-en">Opening Video 1: Burning with Unfading Passion, Standing Firm at the Forefront</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 篇章一 -->
+                        <div class="internship-video-item">
+                            <div class="video-container">
+                                <video id="video-internship-2" controls preload="none" poster="./video/posters/sf-chapter-1.jpg">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.2.MP4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                            </div>
+                            <div class="video-title-external">
+                                <h3 class="video-title-cn">篇章一：向下扎根，向上生长</h3>
+                                <p class="video-title-en">Chapter 1: Taking Root Deep Down, Growing Upwards</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 篇章二 -->
+                        <div class="internship-video-item">
+                            <div class="video-container">
+                                <video id="video-internship-3" controls preload="none" poster="./video/posters/sf-chapter-2.jpg">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.3.MP4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                            </div>
+                            <div class="video-title-external">
+                                <h3 class="video-title-cn">篇章二：向内破壁，向外开拓</h3>
+                                <p class="video-title-en">Chapter 2: Breaking Internal Barriers, Expanding Outwards</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 篇章三 -->
+                        <div class="internship-video-item">
+                            <div class="video-container">
+                                <video id="video-internship-4" controls preload="none" poster="./video/posters/sf-chapter-3.jpg">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.4.MP4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                            </div>
+                            <div class="video-title-external">
+                                <h3 class="video-title-cn">篇章三：向阳而生，向丰而行</h3>
+                                <p class="video-title-en">Chapter 3: Thriving Towards the Sun, Moving Forward for Abundance</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 篇章四 -->
+                        <div class="internship-video-item">
+                            <div class="video-container">
+                                <video id="video-internship-5" controls preload="none" poster="./video/posters/sf-chapter-4.jpg">
+                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.5.MP4" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                            </div>
+                            <div class="video-title-external">
+                                <h3 class="video-title-cn">篇章四：向新而立，绽放山海</h3>
+                                <p class="video-title-en">Chapter 4: Standing Anew for Innovation, Blooming Across Mountains and Seas</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Exegesis板块 -->
+                    <div class="exegesis-section">
+                        <h3 class="exegesis-title">Video Production Work Description for SF Express's 32nd Anniversary Employee Recognition Conference</h3>
+                        <div class="exegesis-content">
+                            <h5 class="exegesis-section-title">1. Project Background and Core Objectives</h5>
+                            <ul class="exegesis-list">
+                                <li><strong>Application Scenario:</strong> Produced for SF Express's large-scale annual conference, which integrates two themes: the 32nd anniversary celebration and employee recognition. With over 2,000 actual participants, it serves as a key internal platform for the company to convey culture and award honors.</li>
+                                <li><strong>Video Core:</strong> All videos are customized for this large-scale annual conference. Though each video has a different theme, they all focus on two core points: first, conveying the spirit of dedication and professionalism demonstrated by SF couriers; second, deepening the internal penetration of SF Express's corporate culture.</li>
+                            </ul>
+                            
+                            <h5 class="exegesis-section-title">2. Personal Scope of Responsibilities</h5>
+                            <ul class="exegesis-list">
+                                <li><strong>Application of Core Skills:</strong> Deeply involved in the entire video production process, independently responsible for key links such as cinematography and video editing. Meanwhile, proficient in using Adobe After Effects to complete motion graphic design, ensuring the visual presentation quality of the videos throughout the process.</li>
+                                <li><strong>Division of Work:</strong>
+                                    <ul class="exegesis-sublist">
+                                        <li><strong>Video for Chapter 3:</strong> Independently led the production, using After Effects throughout the entire process from creative implementation to final video output, and fully responsible for the production quality of this chapter.</li>
+                                        <li><strong>Other Videos:</strong> Cooperated with the mentor through division of labor, jointly completing all tasks including pre-shooting, post-editing and motion design, to ensure the unified overall style of all videos and their timely and efficient delivery.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 新浪微博项目页面 -->
+        <div id="weibo-page" class="project-page">
+            <section id="weibo" class="section weibo-section">
+                <div class="weibo-page-shell">
+                    <div class="weibo-path-stage" data-weibo-path-gallery aria-label="新浪微博项目图片预览">
+                        <svg class="weibo-path-svg" viewBox="0 0 996 330" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                            <path class="weibo-path-line" d="M-120 188C-70 190 -25 192 1 209.434C58.5872 255.935 387.926 325.938 482.583 209.434C600.905 63.8051 525.516 -43.2211 427.332 19.9613C329.149 83.1436 352.902 242.723 515.041 267.302C644.752 286.966 943.56 181.94 995 156.5C1035 137 1075 132 1120 130"></path>
+                        </svg>
+
+                        <div class="weibo-barrage" role="list" aria-label="微博选题传播成果">
+                            <div class="weibo-barrage-item is-hot is-depth-front" role="listitem" style="--barrage-top: 11%; --barrage-duration: 38s; --barrage-delay: -9s;">
+                                <span class="weibo-barrage-fire" aria-hidden="true">🔥</span>
+                                <strong>#到黄埔去#</strong>
+                                <span>阅读量1.8亿</span>
+                                <span>讨论量5.8万</span>
+                                <span class="weibo-barrage-rank">热搜第4</span>
+                            </div>
+                            <div class="weibo-barrage-item is-hot is-depth-mid" role="listitem" style="--barrage-top: 27%; --barrage-duration: 44s; --barrage-delay: -24s;">
+                                <span class="weibo-barrage-fire" aria-hidden="true">🔥</span>
+                                <strong>#跟着黄马游黄埔#</strong>
+                                <span>阅读量1.1亿</span>
+                                <span>讨论量2.3万</span>
+                            </div>
+                            <div class="weibo-barrage-item is-hot is-depth-back" role="listitem" style="--barrage-top: 66%; --barrage-duration: 40s; --barrage-delay: -15s;">
+                                <span class="weibo-barrage-fire" aria-hidden="true">🔥</span>
+                                <strong>#老广过冬的胃是暖食给的#</strong>
+                                <span>阅读量126.9万</span>
+                                <span>讨论量184</span>
+                                <span class="weibo-barrage-rank">热搜第3</span>
+                            </div>
+                            <div class="weibo-barrage-item is-hot is-depth-mid" role="listitem" style="--barrage-top: 19%; --barrage-duration: 48s; --barrage-delay: -35s;">
+                                <span class="weibo-barrage-fire" aria-hidden="true">🔥</span>
+                                <strong>#2026年元旦拼假攻略来了#</strong>
+                                <span>阅读量64.6万</span>
+                                <span>讨论量164</span>
+                            </div>
+                            <div class="weibo-barrage-item is-depth-back" role="listitem" style="--barrage-top: 40%; --barrage-duration: 52s; --barrage-delay: -14s;">
+                                <strong>#广东人的过年版包挂#</strong>
+                                <span>阅读量24.1万</span>
+                            </div>
+                            <div class="weibo-barrage-item is-depth-mid" role="listitem" style="--barrage-top: 51%; --barrage-duration: 46s; --barrage-delay: -40s;">
+                                <strong>#快哉快哉广东高校寒假都吻上来了#</strong>
+                                <span>阅读量15.7万</span>
+                            </div>
+                            <div class="weibo-barrage-item is-depth-front" role="listitem" style="--barrage-top: 81%; --barrage-duration: 50s; --barrage-delay: -6s;">
+                                <strong>#玩转水陆空的广东春节#</strong>
+                                <span>阅读量15.6万</span>
+                            </div>
+                            <div class="weibo-barrage-item is-hot is-depth-back" role="listitem" style="--barrage-top: 59%; --barrage-duration: 56s; --barrage-delay: -32s;">
+                                <span class="weibo-barrage-fire" aria-hidden="true">🔥</span>
+                                <strong>#广东主理人讲出粤式故事#</strong>
+                                <span>阅读量14.9万</span>
+                                <span class="weibo-barrage-rank">热搜第18</span>
+                            </div>
+                            <div class="weibo-barrage-item is-depth-back" role="listitem" style="--barrage-top: 88%; --barrage-duration: 47s; --barrage-delay: -20s;">
+                                <strong>#为非遗埋单的广东人#</strong>
+                                <span>阅读量12.4万</span>
+                                <span>讨论量181</span>
+                            </div>
+                            <div class="weibo-barrage-item is-depth-front" role="listitem" style="--barrage-top: 35%; --barrage-duration: 54s; --barrage-delay: -44s;">
+                                <strong>#广州的冬天是彩色的#</strong>
+                                <span>阅读量4901</span>
+                                <span class="weibo-barrage-rank">广州同城榜TOP12</span>
+                            </div>
+                            <div class="weibo-barrage-item is-hot is-depth-front" role="listitem" style="--barrage-top: 74%; --barrage-duration: 58s; --barrage-delay: -28s;">
+                                <span class="weibo-barrage-fire" aria-hidden="true">🔥</span>
+                                <strong>#大湾区跨年要被群星包围了#</strong>
+                                <span class="weibo-barrage-rank">广州同城榜TOP10</span>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-front" role="listitem" style="--barrage-top: 7%; --barrage-duration: 56s; --barrage-delay: -11s;">
+                                <strong>#元旦拼假玩转大湾区#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-mid" role="listitem" style="--barrage-top: 15%; --barrage-duration: 61s; --barrage-delay: -37s;">
+                                <strong>#24小时玩转湾区#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-back" role="listitem" style="--barrage-top: 23%; --barrage-duration: 52s; --barrage-delay: -18s;">
+                                <strong>#我在广东过大年#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-front" role="listitem" style="--barrage-top: 31%; --barrage-duration: 64s; --barrage-delay: -48s;">
+                                <strong>#2026家乡年#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-mid" role="listitem" style="--barrage-top: 38%; --barrage-duration: 58s; --barrage-delay: -27s;">
+                                <strong>#请到广东过大年#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-back" role="listitem" style="--barrage-top: 45%; --barrage-duration: 66s; --barrage-delay: -53s;">
+                                <strong>#整个大湾区都在我的跨年歌单里#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-front" role="listitem" style="--barrage-top: 55%; --barrage-duration: 54s; --barrage-delay: -22s;">
+                                <strong>#粤港澳跨年音浪接力赛#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-mid" role="listitem" style="--barrage-top: 62%; --barrage-duration: 68s; --barrage-delay: -42s;">
+                                <strong>#在广州跨年是一种音乐节式体验#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-back" role="listitem" style="--barrage-top: 70%; --barrage-duration: 59s; --barrage-delay: -31s;">
+                                <strong>#我的跨年BGM是万人合唱#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-mid" role="listitem" style="--barrage-top: 78%; --barrage-duration: 63s; --barrage-delay: -15s;">
+                                <strong>#给全国一个广式花海震撼#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-front" role="listitem" style="--barrage-top: 85%; --barrage-duration: 57s; --barrage-delay: -46s;">
+                                <strong>#选择你的2026开年广东游#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-back" role="listitem" style="--barrage-top: 92%; --barrage-duration: 65s; --barrage-delay: -25s;">
+                                <strong>#开年就要游广东#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-mid" role="listitem" style="--barrage-top: 34%; --barrage-duration: 60s; --barrage-delay: -7s;">
+                                <strong>#广东多所高校寒假超50天#</strong>
+                            </div>
+                            <div class="weibo-barrage-item is-topic-only is-depth-back" role="listitem" style="--barrage-top: 50%; --barrage-duration: 55s; --barrage-delay: -39s;">
+                                <strong>#冬日干饭指南#</strong>
+                            </div>
+                        </div>
+
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 1">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-001.jpg" alt="新浪微博项目作品预览图 1" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 2">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-002.jpg" alt="新浪微博项目作品预览图 2" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 3">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-003.jpg" alt="新浪微博项目作品预览图 3" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 4">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-004.jpg" alt="新浪微博项目作品预览图 4" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 5">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-005.jpg" alt="新浪微博项目作品预览图 5" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 6">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-006.jpg" alt="新浪微博项目作品预览图 6" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 7">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-007.jpg" alt="新浪微博项目作品预览图 7" draggable="false"></span>
+                        </button>
+                        <button class="weibo-path-item" type="button" aria-label="查看预览图片 8">
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-008.jpg" alt="新浪微博项目作品预览图 8" draggable="false"></span>
+                        </button>
+
+                        <div class="weibo-drag-hint" aria-hidden="true">
+                            <div class="weibo-drag-control">
+                                <span class="weibo-drag-arrow weibo-drag-arrow-left">←</span>
+                                <span class="weibo-drag-mouse"><span class="weibo-drag-wheel"></span></span>
+                                <span class="weibo-drag-arrow weibo-drag-arrow-right">→</span>
+                            </div>
+                            <span class="weibo-drag-copy">按住拖拽图片，滚轮展开视频</span>
+                        </div>
+
+                        <aside class="weibo-video-drawer" data-weibo-video-drawer aria-label="新浪微博视频作品">
+                            <button class="weibo-video-drawer-toggle" type="button" aria-label="展开视频抽屉" aria-expanded="false" aria-controls="weibo-video-drawer-content"></button>
+                            <div class="weibo-video-drawer-content" id="weibo-video-drawer-content" aria-hidden="true" inert>
+                                <div class="weibo-video-grid">
+                                    <article class="weibo-video-card">
+                                        <div class="weibo-video-frame">
+                                            <video controls playsinline preload="none" data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/campaign-teaser.mp4" aria-label="黄马微博活动前期宣发"></video>
+                                        </div>
+                                        <div class="weibo-video-caption">
+                                            <span>活动预热</span>
+                                            <strong>黄马微博活动前期宣发</strong>
+                                        </div>
+                                    </article>
+                                    <article class="weibo-video-card is-featured">
+                                        <div class="weibo-video-frame">
+                                            <video controls playsinline preload="none" data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/tourism-marathon-film.mp4" aria-label="文旅政务马拉松宣传片"></video>
+                                        </div>
+                                        <div class="weibo-video-caption">
+                                            <span>政务宣传片</span>
+                                            <strong>文旅政务马拉松宣传片</strong>
+                                        </div>
+                                    </article>
+                                    <article class="weibo-video-card">
+                                        <div class="weibo-video-frame">
+                                            <video controls playsinline preload="none" data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/kol-vlog.mp4" aria-label="黄马微博KOL vlog"></video>
+                                        </div>
+                                        <div class="weibo-video-caption">
+                                            <span>KOL VLOG</span>
+                                            <strong>黄马微博 KOL vlog</strong>
+                                        </div>
+                                    </article>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 澳大利亚影响者公会项目页面 -->
+        <div id="australian-page" class="project-page">
+            <section id="australian" class="section australian-section">
+                <div class="australian-page-shell" data-australian-fan>
+                    <header class="australian-heading">
+                        <h1>Australian Influencer Guild</h1>
+                        <p>澳大利亚影响者公会</p>
+                    </header>
+
+                    <div class="australian-fan-stage" tabindex="0" aria-label="竖屏视频扇形轮播，可使用左右方向键切换">
+                        <button class="australian-fan-card" type="button" data-title="IP 打造" aria-label="查看视频：IP 打造">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-01.jpg" data-src="./videos/australian/australian-01.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="客户商业口播" aria-label="查看视频：客户商业口播">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-04.jpg" data-src="./videos/australian/australian-04.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="TikTok 越南剪辑" aria-label="查看视频：TikTok 越南剪辑">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-03.jpg?v=frame54" data-src="./videos/australian/australian-03.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="IP 打造 2" aria-label="查看视频：IP 打造 2">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-02.jpg" data-src="./videos/australian/australian-02.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="日常 Vlog" aria-label="查看视频：日常 Vlog">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-05.jpg" data-src="./videos/australian/australian-05.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="口播剪辑 01" aria-label="查看视频：口播剪辑 01">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-06.jpg" data-src="./videos/australian/australian-06.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="口播剪辑 02" aria-label="查看视频：口播剪辑 02">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-07.jpg" data-src="./videos/australian/australian-07.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="口播剪辑 03" aria-label="查看视频：口播剪辑 03">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-08.jpg" data-src="./videos/australian/australian-08.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="口播剪辑 04" aria-label="查看视频：口播剪辑 04">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-09.jpg" data-src="./videos/australian/australian-09.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="口播剪辑 05" aria-label="查看视频：口播剪辑 05">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-10.jpg" data-src="./videos/australian/australian-10.mp4"></video>
+                        </button>
+                        <button class="australian-fan-card" type="button" data-title="口播剪辑 08" aria-label="查看视频：口播剪辑 08">
+                            <video muted loop playsinline preload="none" poster="./videos/australian/australian-11.jpg" data-src="./videos/australian/australian-11.mp4"></video>
+                        </button>
+                    </div>
+
+                    <div class="australian-fan-controls">
+                        <button class="australian-fan-arrow" type="button" data-australian-prev aria-label="上一个视频">←</button>
+                        <div class="australian-fan-dots" data-australian-dots aria-label="选择视频"></div>
+                        <button class="australian-fan-arrow" type="button" data-australian-next aria-label="下一个视频">→</button>
+                    </div>
+                    <p class="australian-active-title" data-australian-title aria-live="polite"></p>
+
+                    <div class="australian-video-modal" data-australian-modal role="dialog" aria-modal="true" aria-label="视频播放窗口" aria-hidden="true">
+                        <div class="australian-video-modal-backdrop" data-australian-close></div>
+                        <div class="australian-video-modal-panel">
+                            <button class="australian-video-modal-close" type="button" data-australian-close aria-label="关闭视频">×</button>
+                            <video class="australian-video-modal-player" playsinline preload="metadata"></video>
+                            <div class="australian-video-modal-controls">
+                                <input class="australian-video-progress" data-australian-progress type="range" min="0" max="1000" value="0" step="1" aria-label="视频播放进度">
+                                <div class="australian-video-control-row">
+                                    <span class="australian-video-time" data-australian-time>00:00 / 00:00</span>
+                                    <button class="australian-video-sound" data-australian-sound type="button">声音开启</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 欢聚集团 · BIGO 项目页面 -->
+        <div id="joyy-page" class="project-page">
+            <section id="joyy" class="section joyy-section">
+                <div class="joyy-page-shell" data-joyy-gallery>
+                    <div class="joyy-marquee-stack" data-joyy-marquee aria-label="欢聚集团竖屏短视频作品"></div>
+                    <header class="joyy-brand-lockup">
+                        <strong>JOYY · BIGO</strong>
+                        <span>全球化短视频创意与 AIGC 广告</span>
+                    </header>
+                    <p class="joyy-interaction-hint">悬停播放 · 移开继续滑动</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- 剧本项目页面 -->
+        <div id="script-page" class="project-page">
+            <section id="script" class="section script-section">
+                <div class="container">
+                    <!-- 下载区域 -->
+                    <div class="download-section">
+                        <a href="./scripts/A Love in Tavis.pdf" class="download-link" id="download-script" target="_blank">
+                            Click here to download
+                        </a>
+                    </div>
+
+                    <!-- 3D图片翻页书本 -->
+                    <div class="script-flip-shell" id="script-flip-shell">
+                        <div class="script-flipbook" id="script-flipbook" aria-label="A Love in Tavis screenplay flipbook">
+                            <!-- 封面 -->
+                            <div class="page script-flip-page script-flip-page--cover" data-page="0" data-density="hard">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script0.jpg" alt="剧本封面" class="script-image">
+                                </div>
+                            </div>
+                            <!-- 内容页 - 可替换的jpg图片 -->
+                            <div class="page" data-page="1">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script1.jpg" alt="剧本第1页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="2">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script2.jpg" alt="剧本第2页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="3">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script3.jpg" alt="剧本第3页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="4">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script4.jpg" alt="剧本第4页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="5">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script5.jpg" alt="剧本第5页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="6">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script6.jpg" alt="剧本第6页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="7">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script7.jpg" alt="剧本第7页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="8">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script8.jpg" alt="剧本第8页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="9">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script9.jpg" alt="剧本第9页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page" data-page="10">
+                                <div class="page-content">
+                                    <img loading="lazy" decoding="async" src="./images/script10.jpg" alt="剧本第10页" class="script-image">
+                                </div>
+                            </div>
+                            <div class="page script-flip-page script-flip-page--back" data-page="11" data-density="hard" aria-label="Back cover">
+                                <div class="page-content script-flip-back-cover">
+                                    <div class="script-flip-back-cover__mark">
+                                        <span>A LOVE IN TAVIS</span>
+                                        <small>SCREENPLAY · YUNQI FENG</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="script-flip-loading" id="script-flip-loading" role="status" aria-live="polite">
+                            <span>Preparing screenplay</span>
+                            <strong id="script-flip-load-progress">0%</strong>
+                        </div>
+                    </div>
+
+                    <p class="script-flip-hint">Drag a page corner to turn · Click a page to enlarge</p>
+
+                    <nav class="script-flip-controls" aria-label="Screenplay page controls">
+                        <button class="script-flip-control" id="script-first-page" type="button">Cover</button>
+                        <button class="script-flip-control script-flip-control--arrow" id="script-prev-page" type="button" aria-label="Previous spread">←</button>
+                        <span class="script-flip-page-indicator" id="script-page-status">Cover · 1 / 11</span>
+                        <button class="script-flip-control script-flip-control--arrow" id="script-next-page" type="button" aria-label="Next spread">→</button>
+                        <button class="script-flip-control" id="script-last-page" type="button">Back cover</button>
+                    </nav>
+
+                    <div class="script-page-viewer" id="script-page-viewer" role="dialog" aria-modal="true" aria-labelledby="script-page-viewer-label" hidden>
+                        <div class="script-page-viewer__bar">
+                            <span id="script-page-viewer-label">Page preview</span>
+                            <button class="script-page-viewer__close" id="script-page-viewer-close" type="button">Close</button>
+                        </div>
+                        <div class="script-page-viewer__stage" id="script-page-viewer-stage">
+                            <iframe class="script-page-viewer__frame" id="script-page-viewer-frame" title="High-resolution screenplay page"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- 剧本信息区域 -->
+                    <div class="script-info-section">
+                        <div class="script-info-left">
+                            <h3 class="script-info-title">LOGLINE</h3>
+                            <p class="script-info-text">
+                                A state assassin's mission to extract secrets from her amnesiac target unravels when she falls for him—forcing her to choose between the regime that raised her and the first love that could destroy them both.
+                            </p>
+                        </div>
+                        
+                        <div class="script-info-right">
+                            <h3 class="script-info-title">SYNOPSIS</h3>
+                            <p class="script-info-text">
+                                In the authoritarian nation of Tavis, dissent is crushed by the Alpha Organization—a covert unit of assassins trained to eliminate threats without trial. Tiffany, their most disciplined operative, has never questioned her orders—until she's assigned to Zane, a wounded rebel leader with no memory of his past.
+                            </p>
+                            <p class="script-info-text">
+                                Posing as his wife, Tiffany's mission is simple: gain his trust, extract the spy's codename, then kill him. But as their fabricated life together unfolds—quiet mornings, shared laughter, the warmth of his touch—she begins to crave the very normalcy she was trained to despise.
+                            </p>
+                            <p class="script-info-text">
+                                When Zane's memories return, their fragile trust shatters. He knows she's his enemy. She knows he's using their marriage to destabilize Tavis. And when Tiffany is ordered to execute Andrew, the man who once saved her life, she must decide: Is loyalty to the state worth the cost of her soul?
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="copyright">© 2024 Yuki 版权所有</p>
+                <div class="contact-info">
+                    <p>联系邮箱：example@email.com</p>
+                    <p>University of New South Wales | Media Program - Screen and Sound Production</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="particle-background.js?v=20260804-staggeredleaves1"></script>
+    <script src="rain-effect.js?v=20260805-liquidresume1"></script>
+    <script src="atmosphere-background.js?v=20260804-novertical1"></script>
+    <script src="weibo-path-gallery.js?v=20260805-weibodrawer2"></script>
+    <script src="australian-fan-gallery.js?v=20260805-seeklock1"></script>
+    <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
+    <script src="script.js?v=20260805-bookcleanup1"></script>
+    <script src="vendor/page-flip.browser.js?v=2.0.7"></script>
+    <script src="script-flipbook.js?v=20260805-scriptpencil3"></script>
+</body>
+</html>
