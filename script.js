@@ -5,6 +5,55 @@ document.addEventListener('DOMContentLoaded', function() {
     const contentArea = document.getElementById('content-area');
     const backToHome = document.getElementById('back-to-home');
     const hero = document.querySelector('.hero');
+    const aboutSection = document.querySelector('.hero-image-section');
+    const aboutTrigger = aboutSection ? aboutSection.querySelector('.about-trigger') : null;
+
+    if (aboutSection && aboutTrigger) {
+        const resetAboutDrawer = function () {
+            const activeElement = document.activeElement;
+
+            if (activeElement instanceof HTMLElement && aboutSection.contains(activeElement)) {
+                activeElement.blur();
+            }
+
+            aboutSection.classList.add('is-return-reset');
+        };
+
+        const releaseAboutDrawer = function () {
+            aboutSection.classList.remove('is-return-reset');
+        };
+
+        aboutSection.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', resetAboutDrawer);
+        });
+
+        aboutTrigger.addEventListener('click', releaseAboutDrawer);
+        aboutTrigger.addEventListener('focus', releaseAboutDrawer);
+
+        document.addEventListener('pointermove', function (event) {
+            if (!aboutSection.classList.contains('is-return-reset')) {
+                return;
+            }
+
+            if (!aboutSection.contains(event.target) || aboutTrigger.contains(event.target)) {
+                releaseAboutDrawer();
+            }
+        }, { passive: true });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && aboutSection.matches(':hover, :focus-within')) {
+                resetAboutDrawer();
+            }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                resetAboutDrawer();
+            }
+        });
+
+        window.addEventListener('pageshow', resetAboutDrawer);
+    }
 
     function applyTextRoll(element, options) {
         if (!element || element.dataset.textRollReady === 'true') {

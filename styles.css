@@ -4013,6 +4013,19 @@ body.loaded .section {
     pointer-events: none;
 }
 
+.hero-image-section.is-return-reset,
+.hero-image-section.is-return-reset:hover,
+.hero-image-section.is-return-reset:focus-within {
+    transform: translateX(calc(100% - var(--about-rail-width)));
+}
+
+.hero-image-section.is-return-reset .about-trigger,
+.hero-image-section.is-return-reset:hover .about-trigger,
+.hero-image-section.is-return-reset:focus-within .about-trigger {
+    opacity: 1;
+    pointer-events: auto;
+}
+
 @media (max-width: 768px) {
     .hero-image-section {
         width: min(90vw, 360px);
