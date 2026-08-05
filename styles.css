@@ -3910,7 +3910,7 @@ body.loaded .section {
 
 .hero-image-section .about-contact-list {
     display: grid;
-    grid-template-columns: 0.9fr 1.25fr;
+    grid-template-columns: 1fr;
     width: 100%;
     margin-bottom: 1rem;
     border-top: 1px solid rgba(255, 255, 255, 0.34);
@@ -3919,6 +3919,8 @@ body.loaded .section {
 
 .hero-image-section .about-contact-item {
     display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: center;
     gap: 0.18rem;
     min-width: 0;
     padding: 0.62rem 0.68rem;
@@ -3928,7 +3930,7 @@ body.loaded .section {
 }
 
 .hero-image-section .about-contact-item + .about-contact-item {
-    border-left: 1px solid rgba(255, 255, 255, 0.26);
+    border-top: 1px solid rgba(255, 255, 255, 0.26);
 }
 
 .hero-image-section .about-contact-label {
@@ -3945,6 +3947,7 @@ body.loaded .section {
     font-weight: 400;
     line-height: 1.35;
     letter-spacing: 0.025em;
+    text-align: right;
     text-overflow: ellipsis;
     white-space: nowrap;
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.54);
