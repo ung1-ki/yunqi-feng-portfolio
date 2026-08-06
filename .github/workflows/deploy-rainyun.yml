@@ -4,15 +4,7 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - .github/workflows/deploy-rainyun.yml
   workflow_dispatch:
-    inputs:
-      diagnostic_only:
-        description: Collect read-only Rainyun diagnostic without deploying
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -46,91 +38,7 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/rainyun_deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      - name: Collect read-only Rainyun diagnostic
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostic_only == true }}
-        env:
-          RAINYUN_HOST: ${{ secrets.RAINYUN_HOST }}
-        run: |
-          set -u
-          test -n "$RAINYUN_HOST"
-          umask 077
-          raw="$RUNNER_TEMP/rainyun-diagnostic.raw"
-          report="$RUNNER_TEMP/rainyun-diagnostic.txt"
-          ssh_status=0
-
-          ssh \
-            -i ~/.ssh/rainyun_deploy \
-            -o BatchMode=yes \
-            -o ConnectTimeout=15 \
-            -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes \
-            deploy@"$RAINYUN_HOST" 'sh -s' >"$raw" 2>&1 <<'REMOTE' || ssh_status=$?
-          set -u
-
-          echo '== deployment script =='
-          if test -r /usr/local/sbin/deploy-yunqi-portfolio; then
-            sed -n '1,320p' /usr/local/sbin/deploy-yunqi-portfolio
-          else
-            sudo -n -- sed -n '1,320p' \
-              /usr/local/sbin/deploy-yunqi-portfolio || true
-          fi
-
-          echo '== nginx mapping for yunqifeng.cn =='
-          nginx_dump="$(
-            for nginx_bin in \
-              "$(command -v nginx 2>/dev/null || true)" \
-              /usr/sbin/nginx \
-              /www/server/nginx/sbin/nginx
-            do
-              test -n "$nginx_bin" && test -x "$nginx_bin" || continue
-              "$nginx_bin" -T 2>&1 && exit 0
-              sudo -n -- "$nginx_bin" -T 2>&1 && exit 0
-            done
-            exit 1
-          )" || true
-
-          printf '%s\n' "$nginx_dump" | awk '
-            /^# configuration file / { source = $0 }
-            /server_name[[:space:]].*yunqifeng[.]cn/ {
-              print source
-              print
-              site = 1
-              next
-            }
-            site && /^[[:space:]]*(root|alias|index|try_files)[[:space:]]/ {
-              print
-            }
-            site && /^[[:space:]]*}/ { site = 0 }
-          '
-          REMOTE
-
-          {
-            printf '\nssh_exit=%s\n' "$ssh_status"
-            printf 'requested_sha=%s\n' "$GITHUB_SHA"
-            printf 'public_marker='
-            curl --fail --location --silent --max-time 20 \
-              http://yunqifeng.cn/deployment-sha.txt || true
-            printf '\n'
-          } >>"$raw"
-
-          sed -E \
-            -e '/-----BEGIN .*PRIVATE KEY-----/,/-----END .*PRIVATE KEY-----/c\[PRIVATE KEY REDACTED]' \
-            -e 's#(://[^/:[:space:]]+):[^@/[:space:]]+@#\1:***@#g' \
-            -e 's#((password|passwd|token|secret|private_key|deploy_key)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1***#Ig' \
-            "$raw" >"$report"
-          rm -f "$raw"
-
-      - name: Upload Rainyun diagnostic
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.diagnostic_only == true }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: rainyun-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/rainyun-diagnostic.txt
-          if-no-files-found: error
-          retention-days: 1
-
       - name: Deploy selected commit
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.diagnostic_only != true }}
         env:
           RAINYUN_HOST: ${{ secrets.RAINYUN_HOST }}
         run: |
@@ -145,7 +53,6 @@ jobs:
             sudo -n -- /usr/local/sbin/deploy-yunqi-portfolio "$GITHUB_SHA"
 
       - name: Verify public website
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.diagnostic_only != true }}
         run: |
           actual_sha="$(curl \
             --fail \
