@@ -1232,9 +1232,41 @@ body {
 
 .internship-section {
     background: url('./images/shun1.jpg') center center;
+    background-color: #527da8;
     background-size: cover;
-    background-attachment: fixed;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
     position: relative;
+    isolation: isolate;
+    transform: none !important;
+}
+
+.internship-section.has-water-ripple {
+    background-image: none;
+}
+
+.sf-water-ripple-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    contain: paint;
+}
+
+.sf-water-ripple-layer.is-ready {
+    opacity: 1;
+}
+
+.sf-water-ripple-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .internship-section::before {
@@ -1244,7 +1276,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(0, 0, 0, 0.8) 100%);
+    background: linear-gradient(180deg, rgba(9, 22, 35, 0.12) 0%, rgba(4, 10, 16, 0.32) 100%);
     z-index: 1;
 }
 
@@ -1262,6 +1294,12 @@ body {
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+    .sf-water-ripple-layer {
+        display: none;
+    }
 }
 
 /* 新浪微博曲线路径画廊 */

@@ -30,22 +30,65 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const items = Array.from(gallery.querySelectorAll('.weibo-path-item'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileLayout = window.matchMedia('(max-width: 767px)');
+    const initialReadyCount = mobileLayout.matches ? 10 : 16;
     let galleryImagesReady = false;
     let galleryImagesPromise = null;
+    let galleryImagesCompleted = 0;
+    let galleryImagesTotal = 0;
+    const galleryProgressListeners = [];
+
+    function publishGalleryProgress() {
+        const progress = galleryImagesTotal
+            ? galleryImagesCompleted / galleryImagesTotal * 100
+            : 0;
+
+        galleryProgressListeners.forEach(function (listener) {
+            listener(progress);
+        });
+    }
+
+    function registerGalleryProgress(listener) {
+        if (typeof listener !== 'function') {
+            return;
+        }
+
+        if (!galleryProgressListeners.includes(listener)) {
+            galleryProgressListeners.push(listener);
+        }
+
+        listener(galleryImagesReady ? 100 : (
+            galleryImagesTotal ? galleryImagesCompleted / galleryImagesTotal * 100 : 0
+        ));
+    }
 
     function waitForGalleryImage(image) {
         return new Promise(function (resolve) {
+            const finish = function () {
+                if (typeof image.decode !== 'function' || !image.naturalWidth) {
+                    resolve();
+                    return;
+                }
+
+                image.decode().catch(function () {
+                    return undefined;
+                }).then(resolve);
+            };
+
             if (image.complete && image.naturalWidth) {
-                resolve();
+                finish();
                 return;
             }
 
-            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('load', finish, { once: true });
             image.addEventListener('error', resolve, { once: true });
         });
     }
 
-    function prepareWeiboGalleryImages() {
+    function prepareWeiboGalleryImages(reportProgress) {
+        registerGalleryProgress(reportProgress);
+
         if (galleryImagesReady) {
             return Promise.resolve();
         }
@@ -54,17 +97,34 @@ document.addEventListener('DOMContentLoaded', function () {
             return galleryImagesPromise;
         }
 
-        const initialImages = items.map(function (item) {
+        const galleryImages = items.map(function (item) {
             return item.querySelector('img');
         }).filter(Boolean);
 
-        initialImages.forEach(function (image) {
+        galleryImagesTotal = galleryImages.length;
+        galleryImagesCompleted = 0;
+
+        items.forEach(function (item, index) {
+            const image = item.querySelector('img');
+            if (!image) {
+                return;
+            }
+
             image.loading = 'eager';
+            image.fetchPriority = index < 8
+                ? 'high'
+                : (index < initialReadyCount ? 'auto' : 'low');
         });
 
-        galleryImagesPromise = Promise.all(initialImages.map(waitForGalleryImage)).then(function () {
+        galleryImagesPromise = Promise.all(galleryImages.map(function (image) {
+            return waitForGalleryImage(image).then(function () {
+                galleryImagesCompleted += 1;
+                publishGalleryProgress();
+            });
+        })).then(function () {
             galleryImagesReady = true;
             gallery.classList.add('is-media-ready');
+            publishGalleryProgress();
         });
 
         return galleryImagesPromise;
@@ -75,14 +135,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return galleryImagesReady;
     };
 
-    if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(prepareWeiboGalleryImages, { timeout: 2600 });
-    } else {
-        window.setTimeout(prepareWeiboGalleryImages, 1200);
-    }
-
     const allMediaPaths = Array.from({ length: 90 }, function (_, index) {
-        return './images/weibo/weibo-' + String(index + 1).padStart(3, '0') + '.jpg';
+        return './images/weibo/weibo-' + String(index + 1).padStart(3, '0') + '.webp';
     });
     // 原图 398–406 对应的乱序文件降低为约三分之一的出现频率，并避开首屏 40 张。
     const lowFrequencyFileNumbers = new Set([4, 5, 9, 18, 22, 28, 45, 53, 64]);
@@ -103,8 +157,6 @@ document.addEventListener('DOMContentLoaded', function () {
             lowFrequencyIndex += 1;
         }
     }
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mobileLayout = window.matchMedia('(max-width: 767px)');
     const desktopPath = 'M-120 188C-70 190 -25 192 1 209.434C58.5872 255.935 387.926 325.938 482.583 209.434C600.905 63.8051 525.516 -43.2211 427.332 19.9613C329.149 83.1436 352.902 242.723 515.041 267.302C644.752 286.966 943.56 181.94 995 156.5C1035 137 1075 132 1120 130';
     const mobilePath = 'M180 8C42 55 48 170 180 202C312 234 314 344 180 376C46 408 52 522 180 592';
     let pathLength = 0;

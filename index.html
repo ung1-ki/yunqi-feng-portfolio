@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人作品集</title>
-    <link rel="stylesheet" href="styles.css?v=20260806-loadingprogress1">
+    <link rel="stylesheet" href="styles.css?v=20260806-sfwater5">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -33,6 +33,10 @@
             var activeProjectLoad = '';
             var projectReady = Object.create(null);
             var projectPromises = Object.create(null);
+            var projectProgress = Object.create(null);
+            var projectProgressReporters = Object.create(null);
+            var backgroundPreloadStarted = false;
+            var backgroundPreloadAccelerated = false;
             var targetNames = {
                 animation: 'ANIMATION',
                 film: 'FILM',
@@ -43,6 +47,48 @@
                 australian: 'AUSTRALIAN INFLUENCER GUILD',
                 joyy: 'JOYY · BIGO'
             };
+            var initialMediaPlan = {
+                animation: {
+                    metadataVideos: ['#video-pathway-traces', '#video-chaos']
+                },
+                film: {
+                    images: ['.sunspots-bts-collage img'],
+                    metadataVideos: ['.sunspots-video-panel video']
+                },
+                modeling: {
+                    images: ['.modeling-work-item:first-child .modeling-images img']
+                },
+                script: {
+                    images: [
+                        '.script-flip-page[data-page="0"] img',
+                        '.page[data-page="1"] img'
+                    ]
+                },
+                internship: {
+                    images: ['.sf-logo-img'],
+                    imageUrls: ['./images/shun1.jpg'],
+                    metadataVideos: ['#video-internship-1', '#video-internship-2']
+                },
+                weibo: {
+                    customPreload: 'weibo'
+                },
+                australian: {
+                    posterVideos: ['.australian-fan-card video']
+                },
+                joyy: {
+                    posterVideos: ['.joyy-marquee-segment:not([aria-hidden="true"]) video']
+                }
+            };
+            var backgroundPreloadOrder = [
+                'animation',
+                'internship',
+                'film',
+                'modeling',
+                'script',
+                'weibo',
+                'australian',
+                'joyy'
+            ];
 
             function getOverlay() {
                 return document.querySelector('[data-project-loading]');
@@ -108,35 +154,119 @@
 
             function waitForImageElement(image) {
                 return new Promise(function (resolve) {
+                    var finish = function () {
+                        if (typeof image.decode !== 'function' || !image.naturalWidth) {
+                            resolve();
+                            return;
+                        }
+
+                        image.decode().catch(function () {
+                            return undefined;
+                        }).then(resolve);
+                    };
+
                     if (image.complete) {
-                        resolve();
+                        finish();
                         return;
                     }
 
-                    image.addEventListener('load', resolve, { once: true });
+                    image.addEventListener('load', finish, { once: true });
                     image.addEventListener('error', resolve, { once: true });
                 });
             }
 
-            function preloadImageUrl(url) {
+            function preloadImageUrl(url, priority) {
                 return new Promise(function (resolve) {
                     var image = new Image();
+                    var finish = function () {
+                        if (typeof image.decode !== 'function' || !image.naturalWidth) {
+                            resolve();
+                            return;
+                        }
+
+                        image.decode().catch(function () {
+                            return undefined;
+                        }).then(resolve);
+                    };
+
                     image.decoding = 'async';
-                    image.addEventListener('load', resolve, { once: true });
+                    image.fetchPriority = priority || 'low';
+                    image.addEventListener('load', finish, { once: true });
                     image.addEventListener('error', resolve, { once: true });
                     image.src = url;
 
                     if (image.complete) {
-                        resolve();
+                        finish();
                     }
                 });
             }
 
+            function queryInitialElements(targetPage, selectors) {
+                var elements = [];
+
+                (selectors || []).forEach(function (selector) {
+                    targetPage.querySelectorAll(selector).forEach(function (element) {
+                        if (elements.indexOf(element) === -1) {
+                            elements.push(element);
+                        }
+                    });
+                });
+
+                return elements;
+            }
+
+            function getVideoPosterUrls(videos) {
+                return Array.from(new Set(videos.map(function (video) {
+                    return video.poster || video.getAttribute('poster');
+                }).filter(Boolean)));
+            }
+
+            function shouldWarmVideoMetadata() {
+                var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                var constrainedConnection = connection && (
+                    connection.saveData ||
+                    /(^|-)2g$/.test(connection.effectiveType || '')
+                );
+
+                return !constrainedConnection && !window.matchMedia('(max-width: 767px)').matches;
+            }
+
+            function warmVideoMetadata(video) {
+                if (!video || video.dataset.homeMetadataWarm === 'true' || !shouldWarmVideoMetadata()) {
+                    return;
+                }
+
+                video.dataset.homeMetadataWarm = 'true';
+                video.preload = 'metadata';
+
+                if (!video.getAttribute('src') && video.dataset.src) {
+                    video.src = video.dataset.src;
+                }
+
+                try {
+                    video.load();
+                } catch (error) {
+                    video.dataset.homeMetadataWarm = 'failed';
+                }
+            }
+
+            function updateProjectProgress(targetId, value) {
+                var progress = Math.max(0, Math.min(100, value));
+                projectProgress[targetId] = progress;
+
+                if (typeof projectProgressReporters[targetId] === 'function') {
+                    projectProgressReporters[targetId](progress);
+                }
+            }
+
             function prepareProject(targetId, reportProgress) {
+                if (typeof reportProgress === 'function') {
+                    projectProgressReporters[targetId] = reportProgress;
+                    reportProgress(projectProgress[targetId] || 0);
+                }
+
                 if (projectReady[targetId]) {
-                    if (typeof reportProgress === 'function') {
-                        reportProgress(100);
-                    }
+                    updateProjectProgress(targetId, 100);
                     return Promise.resolve();
                 }
 
@@ -154,28 +284,37 @@
                         return;
                     }
 
-                    var images = Array.from(targetPage.querySelectorAll('img'));
+                    var plan = initialMediaPlan[targetId] || {};
+                    var images = queryInitialElements(targetPage, plan.images);
                     images.forEach(function (image) {
                         image.loading = 'eager';
+                        image.fetchPriority = 'low';
                     });
 
-                    var posterUrls = Array.from(new Set(
-                        Array.from(targetPage.querySelectorAll('video[poster]')).map(function (video) {
-                            return video.poster || video.getAttribute('poster');
-                        }).filter(Boolean)
-                    ));
+                    var metadataVideos = queryInitialElements(targetPage, plan.metadataVideos);
+                    var posterVideos = metadataVideos.concat(
+                        queryInitialElements(targetPage, plan.posterVideos)
+                    );
+                    var posterUrls = getVideoPosterUrls(posterVideos);
 
                     var tasks = images.map(waitForImageElement)
-                        .concat(posterUrls.map(preloadImageUrl));
+                        .concat((plan.imageUrls || []).map(function (url) {
+                            return preloadImageUrl(url, 'low');
+                        }))
+                        .concat(posterUrls.map(function (url) {
+                            return preloadImageUrl(url, 'low');
+                        }));
 
-                    if (targetId === 'weibo' && typeof window.prepareWeiboGalleryImages === 'function') {
-                        tasks.push(window.prepareWeiboGalleryImages());
+                    metadataVideos.forEach(warmVideoMetadata);
+
+                    if (plan.customPreload === 'weibo' && typeof window.prepareWeiboGalleryImages === 'function') {
+                        tasks.push(window.prepareWeiboGalleryImages(function (progress) {
+                            updateProjectProgress(targetId, progress);
+                        }));
                     }
 
                     if (!tasks.length) {
-                        if (typeof reportProgress === 'function') {
-                            reportProgress(100);
-                        }
+                        updateProjectProgress(targetId, 100);
                         return;
                     }
 
@@ -185,9 +324,7 @@
                             return undefined;
                         }).then(function (result) {
                             completed += 1;
-                            if (typeof reportProgress === 'function') {
-                                reportProgress(completed / tasks.length * 100);
-                            }
+                            updateProjectProgress(targetId, completed / tasks.length * 100);
                             return result;
                         });
                     });
@@ -195,13 +332,60 @@
                     return Promise.all(trackedTasks);
                 }).then(function () {
                     projectReady[targetId] = true;
-                    if (typeof reportProgress === 'function') {
-                        reportProgress(100);
-                    }
+                    updateProjectProgress(targetId, 100);
                 });
 
                 return projectPromises[targetId];
             }
+
+            function preloadProjectsInBackground() {
+                if (backgroundPreloadStarted) {
+                    return;
+                }
+
+                backgroundPreloadStarted = true;
+
+                backgroundPreloadOrder.forEach(function (targetId, index) {
+                    window.setTimeout(function () {
+                        prepareProject(targetId);
+                    }, index * 180);
+                });
+            }
+
+            function accelerateBackgroundPreload() {
+                if (backgroundPreloadAccelerated) {
+                    return;
+                }
+
+                backgroundPreloadAccelerated = true;
+                preloadProjectsInBackground();
+                backgroundPreloadOrder.forEach(function (targetId) {
+                    prepareProject(targetId);
+                });
+            }
+
+            afterDocumentReady().then(function () {
+                var aboutTrigger = document.querySelector('.about-trigger');
+                var beginAfterHomePaint = function () {
+                    window.requestAnimationFrame(function () {
+                        window.requestAnimationFrame(function () {
+                            window.setTimeout(preloadProjectsInBackground, 360);
+                        });
+                    });
+                };
+
+                if (document.readyState === 'complete') {
+                    beginAfterHomePaint();
+                } else {
+                    window.addEventListener('load', beginAfterHomePaint, { once: true });
+                }
+
+                if (aboutTrigger) {
+                    ['pointerenter', 'focus', 'click'].forEach(function (eventName) {
+                        aboutTrigger.addEventListener(eventName, accelerateBackgroundPreload, { once: true });
+                    });
+                }
+            });
 
             function openQueuedProject() {
                 if (!queuedTarget) {
@@ -710,6 +894,9 @@ The animation's warm tone and playful visual design are intended to make this me
         <!-- 实习作品项目页面 -->
         <div id="internship-page" class="project-page">
             <section id="internship" class="section internship-section">
+                <div class="sf-water-ripple-layer" aria-hidden="true">
+                    <canvas class="sf-water-ripple-canvas"></canvas>
+                </div>
                 <div class="container">
                     <!-- 顺丰Logo -->
                     <div class="sf-logo">
@@ -931,28 +1118,28 @@ The animation's warm tone and playful visual design are intended to make this me
                         </div>
 
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 1">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-001.jpg" alt="新浪微博项目作品预览图 1" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-001.webp" alt="新浪微博项目作品预览图 1" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 2">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-002.jpg" alt="新浪微博项目作品预览图 2" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-002.webp" alt="新浪微博项目作品预览图 2" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 3">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-003.jpg" alt="新浪微博项目作品预览图 3" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-003.webp" alt="新浪微博项目作品预览图 3" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 4">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-004.jpg" alt="新浪微博项目作品预览图 4" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-004.webp" alt="新浪微博项目作品预览图 4" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 5">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-005.jpg" alt="新浪微博项目作品预览图 5" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-005.webp" alt="新浪微博项目作品预览图 5" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 6">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-006.jpg" alt="新浪微博项目作品预览图 6" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-006.webp" alt="新浪微博项目作品预览图 6" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 7">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-007.jpg" alt="新浪微博项目作品预览图 7" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-007.webp" alt="新浪微博项目作品预览图 7" draggable="false"></span>
                         </button>
                         <button class="weibo-path-item" type="button" aria-label="查看预览图片 8">
-                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-008.jpg" alt="新浪微博项目作品预览图 8" draggable="false"></span>
+                            <span class="weibo-path-card"><img loading="lazy" decoding="async" src="./images/weibo/weibo-008.webp" alt="新浪微博项目作品预览图 8" draggable="false"></span>
                         </button>
 
                         <div class="weibo-drag-hint" aria-hidden="true">
@@ -1240,9 +1427,10 @@ The animation's warm tone and playful visual design are intended to make this me
     <script src="particle-background.js?v=20260804-staggeredleaves1"></script>
     <script src="rain-effect.js?v=20260805-liquidresume1"></script>
     <script src="atmosphere-background.js?v=20260804-novertical1"></script>
-    <script src="weibo-path-gallery.js?v=20260805-weiboload1"></script>
+    <script src="weibo-path-gallery.js?v=20260806-project-preload3"></script>
     <script src="australian-fan-gallery.js?v=20260805-seeklock1"></script>
     <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
+    <script src="sf-water-ripple.js?v=20260806-sfwater21"></script>
     <script src="script.js?v=20260805-aboutreturn1"></script>
     <script src="vendor/page-flip.browser.js?v=2.0.7"></script>
     <script src="script-flipbook.js?v=20260805-scriptpencil3"></script>
