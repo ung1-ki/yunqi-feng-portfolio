@@ -42,13 +42,29 @@
         const images = Array.from(bookElement.querySelectorAll('img'));
         let loaded = 0;
 
+        images.forEach((image) => {
+            image.loading = 'eager';
+            image.fetchPriority = 'high';
+        });
+
         setLoadingProgress(loaded, images.length);
 
         return Promise.all(images.map((image) => new Promise((resolve) => {
+            let settled = false;
+
             const finish = () => {
-                loaded += 1;
-                setLoadingProgress(loaded, images.length);
-                resolve();
+                if (settled) return;
+                settled = true;
+
+                const decode = typeof image.decode === 'function' && image.naturalWidth
+                    ? image.decode().catch(() => undefined)
+                    : Promise.resolve();
+
+                decode.then(() => {
+                    loaded += 1;
+                    setLoadingProgress(loaded, images.length);
+                    resolve();
+                });
             };
 
             if (image.complete) {
