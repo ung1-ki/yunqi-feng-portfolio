@@ -37,6 +37,7 @@
             var projectProgressReporters = Object.create(null);
             var backgroundPreloadStarted = false;
             var backgroundPreloadAccelerated = false;
+            var internshipVideoObserver = null;
             var targetNames = {
                 animation: 'ANIMATION',
                 film: 'FILM',
@@ -64,7 +65,7 @@
                 internship: {
                     images: ['.sf-logo-img'],
                     imageUrls: ['./images/shun1.jpg'],
-                    metadataVideos: ['#video-internship-1', '#video-internship-2']
+                    posterVideos: ['#video-internship-1', '#video-internship-2']
                 },
                 weibo: {
                     customPreload: 'weibo'
@@ -229,23 +230,86 @@
                 return !constrainedConnection && !window.matchMedia('(max-width: 767px)').matches;
             }
 
-            function warmVideoMetadata(video) {
-                if (!video || video.dataset.homeMetadataWarm === 'true' || !shouldWarmVideoMetadata()) {
+            function restoreDeferredVideoSource(video) {
+                if (!video) {
                     return;
                 }
 
-                video.dataset.homeMetadataWarm = 'true';
-                video.preload = 'metadata';
+                video.querySelectorAll('source[data-src]').forEach(function (source) {
+                    if (!source.getAttribute('src')) {
+                        source.src = source.dataset.src;
+                    }
+                });
 
                 if (!video.getAttribute('src') && video.dataset.src) {
                     video.src = video.dataset.src;
                 }
+            }
+
+            function warmVideoMetadata(video, force) {
+                if (!video || video.dataset.homeMetadataWarm === 'true' || (!force && !shouldWarmVideoMetadata())) {
+                    return;
+                }
+
+                restoreDeferredVideoSource(video);
+                video.dataset.homeMetadataWarm = 'true';
+                video.preload = 'metadata';
 
                 try {
                     video.load();
                 } catch (error) {
                     video.dataset.homeMetadataWarm = 'failed';
                 }
+            }
+
+            function activateInternshipMedia() {
+                var internshipPage = document.getElementById('internship-page');
+                if (!internshipPage) {
+                    return;
+                }
+
+                var videos = Array.prototype.slice.call(
+                    internshipPage.querySelectorAll('.internship-videos video')
+                );
+                if (!videos.length) {
+                    return;
+                }
+
+                warmVideoMetadata(videos[0], true);
+
+                if (!('IntersectionObserver' in window)) {
+                    videos.slice(1).forEach(function (video) {
+                        warmVideoMetadata(video, true);
+                    });
+                    return;
+                }
+
+                if (!internshipVideoObserver) {
+                    internshipVideoObserver = new IntersectionObserver(function (entries, observer) {
+                        entries.forEach(function (entry) {
+                            if (!entry.isIntersecting) {
+                                return;
+                            }
+
+                            warmVideoMetadata(entry.target, true);
+                            entry.target.dataset.internshipVideoObserved = 'done';
+                            observer.unobserve(entry.target);
+                        });
+                    }, {
+                        root: internshipPage,
+                        rootMargin: '160px 0px',
+                        threshold: 0.01
+                    });
+                }
+
+                videos.slice(1).forEach(function (video) {
+                    if (video.dataset.homeMetadataWarm === 'true' || video.dataset.internshipVideoObserved) {
+                        return;
+                    }
+
+                    video.dataset.internshipVideoObserved = 'watching';
+                    internshipVideoObserver.observe(video);
+                });
             }
 
             function updateProjectProgress(targetId, value) {
@@ -439,6 +503,10 @@
                 }
 
                 var targetId = link.getAttribute('href').slice(1);
+
+                if (targetId === 'internship') {
+                    activateInternshipMedia();
+                }
 
                 if (!projectReady[targetId]) {
                     event.preventDefault();
@@ -909,7 +977,7 @@ The animation's warm tone and playful visual design are intended to make this me
                         <div class="internship-video-item">
                             <div class="video-container">
                                 <video id="video-internship-1" controls preload="none" poster="./video/posters/sf-opening-1.jpg?v=brandroad">
-                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.1.MP4" type="video/mp4">
+                                    <source data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.1-web.mp4" type="video/mp4">
                                     您的浏览器不支持视频播放。
                                 </video>
                             </div>
@@ -923,7 +991,7 @@ The animation's warm tone and playful visual design are intended to make this me
                         <div class="internship-video-item">
                             <div class="video-container">
                                 <video id="video-internship-2" controls preload="none" poster="./video/posters/sf-chapter-1.jpg">
-                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.2.MP4" type="video/mp4">
+                                    <source data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.2-web.mp4" type="video/mp4">
                                     您的浏览器不支持视频播放。
                                 </video>
                             </div>
@@ -937,7 +1005,7 @@ The animation's warm tone and playful visual design are intended to make this me
                         <div class="internship-video-item">
                             <div class="video-container">
                                 <video id="video-internship-3" controls preload="none" poster="./video/posters/sf-chapter-2.jpg">
-                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.3.MP4" type="video/mp4">
+                                    <source data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.3-web.mp4" type="video/mp4">
                                     您的浏览器不支持视频播放。
                                 </video>
                             </div>
@@ -951,7 +1019,7 @@ The animation's warm tone and playful visual design are intended to make this me
                         <div class="internship-video-item">
                             <div class="video-container">
                                 <video id="video-internship-4" controls preload="none" poster="./video/posters/sf-chapter-3.jpg">
-                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.4.MP4" type="video/mp4">
+                                    <source data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.4-web.mp4" type="video/mp4">
                                     您的浏览器不支持视频播放。
                                 </video>
                             </div>
@@ -965,7 +1033,7 @@ The animation's warm tone and playful visual design are intended to make this me
                         <div class="internship-video-item">
                             <div class="video-container">
                                 <video id="video-internship-5" controls preload="none" poster="./video/posters/sf-chapter-4.jpg">
-                                    <source src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.5.MP4" type="video/mp4">
+                                    <source data-src="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1/2.5-web.mp4" type="video/mp4">
                                     您的浏览器不支持视频播放。
                                 </video>
                             </div>
