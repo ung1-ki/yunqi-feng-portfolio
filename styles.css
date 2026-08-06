@@ -4782,6 +4782,7 @@ body.script-page-viewer-open {
     overflow: hidden;
     isolation: isolate;
     background: #0b0c0c;
+    cursor: url('./images/bigo-dino-cursor.png') 8 4, auto;
 }
 
 .joyy-marquee-stack {
@@ -4877,6 +4878,10 @@ body.script-page-viewer-open {
     transform: scale(0.97);
 }
 
+.joyy-page-shell .joyy-video-card {
+    cursor: url('./images/bigo-dino-cursor.png') 8 4, pointer;
+}
+
 .joyy-brand-lockup,
 .joyy-interaction-hint {
     position: absolute;
@@ -4895,15 +4900,37 @@ body.script-page-viewer-open {
     right: clamp(1rem, 2vw, 1.5rem);
     display: grid;
     gap: 0.2rem;
-    padding: 0.8rem 1rem;
-    border-radius: 0.75rem;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
     text-align: right;
 }
 
-.joyy-brand-lockup strong {
-    font-family: 'Montserrat', sans-serif;
-    font-size: clamp(0.9rem, 1.45vw, 1.2rem);
-    letter-spacing: 0.04em;
+.joyy-brand-logos {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(0.65rem, 1vw, 0.9rem);
+}
+
+.joyy-brand-logo {
+    display: block;
+    width: auto;
+    height: clamp(1.35rem, 2.15vw, 1.85rem);
+    object-fit: contain;
+    filter: drop-shadow(0 0.3rem 0.55rem rgba(0, 0, 0, 0.24));
+    user-select: none;
+}
+
+.joyy-brand-logo--joyy {
+    height: clamp(1.73rem, 2.76vw, 2.38rem);
+}
+
+.joyy-brand-lockup > span {
+    text-shadow: 0 0.2rem 0.75rem rgba(0, 0, 0, 0.82);
 }
 
 .joyy-brand-lockup span,

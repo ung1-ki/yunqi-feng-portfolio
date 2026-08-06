@@ -19,19 +19,23 @@
         alpha: true,
         powerPreference: 'high-performance'
     });
-    const clock = new THREE.Clock();
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pointer = new THREE.Vector2(8, 8);
     const pointerTarget = new THREE.Vector2(8, 8);
     let pointerSpeed = 0;
     let previousPointerX = 0;
     let previousPointerY = 0;
+    let pointerPrimed = false;
     let animationFrame = 0;
-    let startTime = 0;
     let introComplete = reduceMotion;
     let previousRenderTime = 0;
+    let lastActiveFrameAt = 0;
+    let activeElapsedSeconds = 0;
+    let introElapsedSeconds = 0;
+    let needsFrameSync = true;
     let pageVisible = !document.hidden;
     let heroVisible = hero.style.display !== 'none';
+    let destroyed = false;
 
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compactScreen ? 1 : 1.10));
@@ -677,45 +681,111 @@
     function resize() {
         const width = hero.clientWidth;
         const height = hero.clientHeight;
+
+        if (width < 2 || height < 2) {
+            return false;
+        }
+
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
         fitBotanicalGroup(width, height);
+        return true;
     }
 
     function updatePointer(event) {
         const bounds = hero.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+
         pointerTarget.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
         pointerTarget.y = -(((event.clientY - bounds.top) / bounds.height) * 2 - 1);
-        const dx = event.clientX - previousPointerX;
-        const dy = event.clientY - previousPointerY;
+        const dx = pointerPrimed ? event.clientX - previousPointerX : 0;
+        const dy = pointerPrimed ? event.clientY - previousPointerY : 0;
         pointerSpeed = Math.min(2.2, Math.sqrt(dx * dx + dy * dy) / 24);
         previousPointerX = event.clientX;
         previousPointerY = event.clientY;
+        pointerPrimed = true;
     }
 
     function clearPointer() {
         pointerTarget.set(8, 8);
+        pointerSpeed = 0;
+        pointerPrimed = false;
+    }
+
+    function prepareFrameResume() {
+        needsFrameSync = true;
+        previousRenderTime = 0;
+        lastActiveFrameAt = 0;
+        clearPointer();
+    }
+
+    function stopLoop() {
+        if (!animationFrame) return;
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+    }
+
+    function startLoop() {
+        if (destroyed || animationFrame || !pageVisible || !heroVisible) return;
+        animationFrame = window.requestAnimationFrame(animate);
     }
 
     function updatePageVisibility() {
         pageVisible = !document.hidden;
+        prepareFrameResume();
+        if (pageVisible && heroVisible) startLoop();
+        else stopLoop();
     }
 
     const heroVisibilityObserver = new MutationObserver(function () {
+        const wasVisible = heroVisible;
         heroVisible = hero.style.display !== 'none';
+        if (heroVisible !== wasVisible) {
+            prepareFrameResume();
+            if (heroVisible && pageVisible) startLoop();
+            else stopLoop();
+        }
     });
     heroVisibilityObserver.observe(hero, { attributes: true, attributeFilter: ['style'] });
 
     function animate(now) {
-        animationFrame = window.requestAnimationFrame(animate);
+        if (destroyed) return;
+        animationFrame = 0;
         if (!pageVisible || !heroVisible) {
             previousRenderTime = now;
+            lastActiveFrameAt = now;
             return;
         }
-        if (targetFrameInterval && now - previousRenderTime < targetFrameInterval) return;
+
+        let refreshedAfterResume = false;
+        if (needsFrameSync) {
+            if (!resize()) {
+                previousRenderTime = now;
+                lastActiveFrameAt = now;
+                startLoop();
+                return;
+            }
+            needsFrameSync = false;
+            previousRenderTime = 0;
+            lastActiveFrameAt = now;
+            refreshedAfterResume = true;
+        }
+
+        // 给 30fps 节流留出一个很小的显示器刷新误差，避免 33.3ms 边界偶尔拖成约 50ms。
+        const frameThreshold = targetFrameInterval ? Math.max(0, targetFrameInterval - 1.5) : 0;
+        if (frameThreshold && now - previousRenderTime < frameThreshold) {
+            startLoop();
+            return;
+        }
         previousRenderTime = now;
-        const elapsed = clock.getElapsedTime();
+        const deltaSeconds = lastActiveFrameAt
+            ? Math.min(0.1, Math.max(0, (now - lastActiveFrameAt) / 1000))
+            : 0;
+        lastActiveFrameAt = now;
+        activeElapsedSeconds += deltaSeconds;
+        if (!introComplete) introElapsedSeconds += deltaSeconds;
+        const elapsed = activeElapsedSeconds;
         uniforms.uTime.value = reduceMotion ? 0 : elapsed;
         if (reduceMotion) {
             pointer.set(8, 8);
@@ -726,7 +796,7 @@
         pointerSpeed *= 0.88;
 
         if (!reduceMotion) {
-            const rawProgress = Math.min(1, Math.max(0, (now - startTime) / 2600));
+            const rawProgress = Math.min(1, Math.max(0, introElapsedSeconds / 2.6));
             uniforms.uProgress.value = 1 - Math.pow(1 - rawProgress, 3);
             if (rawProgress >= 1 && !introComplete) {
                 introComplete = true;
@@ -741,6 +811,10 @@
 
         if (controls) controls.update();
         renderer.render(scene, camera);
+        if (refreshedAfterResume) {
+            hero.dispatchEvent(new CustomEvent('particlecanvasrefreshed'));
+        }
+        startLoop();
     }
 
     resize();
@@ -748,20 +822,59 @@
     edgeGlowCloud.visible = true;
     renderer.compile(scene, camera);
     edgeGlowCloud.visible = glowVisibilityAfterCompile;
-    startTime = performance.now();
-    animate(startTime);
+    const initialFrameAt = performance.now();
+    lastActiveFrameAt = initialFrameAt;
+    previousRenderTime = initialFrameAt - targetFrameInterval;
+    needsFrameSync = false;
+    startLoop();
     hero.addEventListener('pointermove', updatePointer, { passive: true });
     hero.addEventListener('pointerleave', clearPointer, { passive: true });
-    window.addEventListener('resize', resize, { passive: true });
-    document.addEventListener('visibilitychange', updatePageVisibility, { passive: true });
-    window.addEventListener('pagehide', function () {
-        window.cancelAnimationFrame(animationFrame);
+
+    function handleWindowResize() {
+        if (!pageVisible || !heroVisible) {
+            prepareFrameResume();
+            return;
+        }
+        prepareFrameResume();
+        startLoop();
+    }
+
+    function disposeParticleScene() {
+        if (destroyed) return;
+        destroyed = true;
+        stopLoop();
         heroVisibilityObserver.disconnect();
+        hero.removeEventListener('pointermove', updatePointer);
+        hero.removeEventListener('pointerleave', clearPointer);
+        window.removeEventListener('resize', handleWindowResize);
         document.removeEventListener('visibilitychange', updatePageVisibility);
+        window.removeEventListener('pageshow', handlePageShow);
+        if (controls && typeof controls.dispose === 'function') controls.dispose();
         pointCloud.geometry.dispose();
         edgeGlowCloud.geometry.dispose();
         material.dispose();
         glowMaterial.dispose();
         renderer.dispose();
-    }, { once: true });
+    }
+
+    function handlePageShow() {
+        if (destroyed) return;
+        pageVisible = !document.hidden;
+        heroVisible = hero.style.display !== 'none';
+        prepareFrameResume();
+        startLoop();
+    }
+
+    window.addEventListener('resize', handleWindowResize, { passive: true });
+    document.addEventListener('visibilitychange', updatePageVisibility, { passive: true });
+    window.addEventListener('pageshow', handlePageShow, { passive: true });
+    window.addEventListener('pagehide', function (event) {
+        if (event.persisted) {
+            pageVisible = false;
+            prepareFrameResume();
+            stopLoop();
+            return;
+        }
+        disposeParticleScene();
+    }, { passive: true });
 }());

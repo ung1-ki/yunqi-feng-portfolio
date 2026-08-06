@@ -13,6 +13,8 @@
     let liquidApp = null;
     let generation = 0;
     let disposed = false;
+    let resumeFrame = 0;
+    let settleFrame = 0;
 
     window.__liquidEdgeStatus = { state: 'waiting' };
 
@@ -103,6 +105,57 @@
         window.__liquidApp = null;
     }
 
+    function cancelScheduledResume() {
+        if (resumeFrame) {
+            window.cancelAnimationFrame(resumeFrame);
+            resumeFrame = 0;
+        }
+        if (settleFrame) {
+            window.cancelAnimationFrame(settleFrame);
+            settleFrame = 0;
+        }
+    }
+
+    function markLiquidReady() {
+        window.__liquidEdgeStatus = {
+            state: 'ready',
+            texture: 'particle-canvas-with-soft-edge-light',
+            displacement: compactScreen.matches ? 3.4 : 5
+        };
+        canvas.classList.add('is-liquid-ready');
+        hero.classList.add('liquid-webgl-ready');
+    }
+
+    function refreshLiquidLayout() {
+        if (!liquidApp) return;
+
+        if (liquidApp.three && typeof liquidApp.three.resize === 'function') {
+            liquidApp.three.resize();
+        } else if (typeof liquidApp.resize === 'function') {
+            liquidApp.resize();
+        }
+
+        markLiquidReady();
+    }
+
+    function scheduleLiquidResume() {
+        cancelScheduledResume();
+        if (disposed || reducedMotion.matches || !canStartLiquid()) return;
+
+        resumeFrame = window.requestAnimationFrame(function () {
+            resumeFrame = 0;
+            settleFrame = window.requestAnimationFrame(function () {
+                settleFrame = 0;
+                if (disposed || reducedMotion.matches || !canStartLiquid()) return;
+                if (liquidApp) {
+                    refreshLiquidLayout();
+                } else {
+                    startLiquid();
+                }
+            });
+        });
+    }
+
     async function startLiquid() {
         if (disposed || liquidApp || reducedMotion.matches || !canStartLiquid()) return;
         if (!hero.classList.contains('particles-settled')) return;
@@ -147,13 +200,7 @@
 
             liquidApp = app;
             window.__liquidApp = app;
-            window.__liquidEdgeStatus = {
-                state: 'ready',
-                texture: 'particle-canvas-with-soft-edge-light',
-                displacement: compactScreen.matches ? 3.4 : 5
-            };
-            canvas.classList.add('is-liquid-ready');
-            hero.classList.add('liquid-webgl-ready');
+            markLiquidReady();
         } catch (error) {
             disposeLiquid();
             window.__liquidEdgeStatus = {
@@ -165,30 +212,26 @@
     }
 
     function updateActiveState() {
-        if (reducedMotion.matches || !isHeroAvailable()) {
+        if (reducedMotion.matches) {
+            cancelScheduledResume();
             if (liquidApp) disposeLiquid();
+            window.__liquidEdgeStatus = { state: 'reduced-motion' };
             return;
         }
 
-        // 浏览器最小化或切换标签时保留 WebGL 实例。浏览器会自行节流，
-        // 恢复可见后无需重新创建画布，因此不会丢失水波效果。
-        if (document.hidden) {
+        // 板块切换和标签页隐藏时保留唯一实例，避免旧实例残留监听后与新实例争用画布。
+        if (document.hidden || !isHeroAvailable()) {
+            cancelScheduledResume();
             if (liquidApp) {
-                window.__liquidEdgeStatus = { state: 'suspended', reason: 'document-hidden' };
+                window.__liquidEdgeStatus = {
+                    state: 'suspended',
+                    reason: document.hidden ? 'document-hidden' : 'hero-hidden'
+                };
             }
             return;
         }
 
-        if (liquidApp) {
-            window.__liquidEdgeStatus = {
-                state: 'ready',
-                texture: 'particle-canvas-with-soft-edge-light',
-                displacement: compactScreen.matches ? 3.4 : 5
-            };
-            return;
-        }
-
-        startLiquid();
+        scheduleLiquidResume();
     }
 
     function handleMotionPreference() {
@@ -196,24 +239,39 @@
             disposeLiquid();
             window.__liquidEdgeStatus = { state: 'reduced-motion' };
         } else {
-            startLiquid();
+            scheduleLiquidResume();
         }
     }
 
     const heroObserver = new MutationObserver(updateActiveState);
     heroObserver.observe(hero, { attributes: true, attributeFilter: ['class', 'style'] });
-    hero.addEventListener('particlesettled', startLiquid, { passive: true });
+    hero.addEventListener('particlesettled', updateActiveState, { passive: true });
+    hero.addEventListener('particlecanvasrefreshed', updateActiveState, { passive: true });
     document.addEventListener('visibilitychange', updateActiveState, { passive: true });
     reducedMotion.addEventListener('change', handleMotionPreference);
 
-    startLiquid();
+    updateActiveState();
 
-    // BFCache/窗口恢复时保持监听和 WebGL 状态，不再把页面永久标记为 disposed。
+    // BFCache 仅暂停；真正离页时才彻底清理。
     window.addEventListener('pagehide', function handlePageHide(event) {
-        if (event.persisted && liquidApp) {
-            window.__liquidEdgeStatus = { state: 'suspended', reason: 'page-cache' };
+        cancelScheduledResume();
+        if (event.persisted) {
+            if (liquidApp) {
+                window.__liquidEdgeStatus = { state: 'suspended', reason: 'page-cache' };
+            }
+            return;
         }
+
+        disposed = true;
+        heroObserver.disconnect();
+        hero.removeEventListener('particlesettled', updateActiveState);
+        hero.removeEventListener('particlecanvasrefreshed', updateActiveState);
+        document.removeEventListener('visibilitychange', updateActiveState);
+        reducedMotion.removeEventListener('change', handleMotionPreference);
+        disposeLiquid();
     }, { passive: true });
 
-    window.addEventListener('pageshow', updateActiveState, { passive: true });
+    window.addEventListener('pageshow', function () {
+        if (!disposed) updateActiveState();
+    }, { passive: true });
 }());
