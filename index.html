@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人作品集</title>
-    <link rel="stylesheet" href="styles.css?v=20260805-aboutreturn1">
+    <link rel="stylesheet" href="styles.css?v=20260806-loadingprogress1">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,10 +18,10 @@
         <div class="project-loading-panel">
             <p class="project-loading-label" data-project-loading-label>PORTFOLIO</p>
             <div class="project-loading-copy">
-                <span data-project-loading-text>项目资源加载中</span>
-                <span class="project-loading-state">LOADING</span>
+                <span data-project-loading-text>正在加载中，请稍后...</span>
+                <span class="project-loading-state" data-project-loading-state>0%</span>
             </div>
-            <div class="project-loading-track" aria-hidden="true">
+            <div class="project-loading-track" data-project-loading-progress role="progressbar" aria-label="项目素材加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <span class="project-loading-scan"></span>
             </div>
         </div>
@@ -48,6 +48,26 @@
                 return document.querySelector('[data-project-loading]');
             }
 
+            function setLoadingProgress(value) {
+                var overlay = getOverlay();
+                if (!overlay) {
+                    return;
+                }
+
+                var progress = Math.max(0, Math.min(100, Math.round(value)));
+                var state = overlay.querySelector('[data-project-loading-state]');
+                var track = overlay.querySelector('[data-project-loading-progress]');
+
+                if (state) {
+                    state.textContent = progress + '%';
+                }
+
+                if (track) {
+                    track.style.setProperty('--project-loading-progress', String(progress / 100));
+                    track.setAttribute('aria-valuenow', String(progress));
+                }
+            }
+
             function showLoading(targetId) {
                 var overlay = getOverlay();
                 if (!overlay) {
@@ -60,8 +80,9 @@
                 }
                 var loadingText = overlay.querySelector('[data-project-loading-text]');
                 if (loadingText) {
-                    loadingText.textContent = '项目图片与封面正在加载，请稍候';
+                    loadingText.textContent = '正在加载中，请稍后...';
                 }
+                setLoadingProgress(0);
                 overlay.classList.add('is-active');
                 overlay.setAttribute('aria-hidden', 'false');
             }
@@ -111,8 +132,11 @@
                 });
             }
 
-            function prepareProject(targetId) {
+            function prepareProject(targetId, reportProgress) {
                 if (projectReady[targetId]) {
+                    if (typeof reportProgress === 'function') {
+                        reportProgress(100);
+                    }
                     return Promise.resolve();
                 }
 
@@ -148,9 +172,32 @@
                         tasks.push(window.prepareWeiboGalleryImages());
                     }
 
-                    return Promise.all(tasks);
+                    if (!tasks.length) {
+                        if (typeof reportProgress === 'function') {
+                            reportProgress(100);
+                        }
+                        return;
+                    }
+
+                    var completed = 0;
+                    var trackedTasks = tasks.map(function (task) {
+                        return Promise.resolve(task).catch(function () {
+                            return undefined;
+                        }).then(function (result) {
+                            completed += 1;
+                            if (typeof reportProgress === 'function') {
+                                reportProgress(completed / tasks.length * 100);
+                            }
+                            return result;
+                        });
+                    });
+
+                    return Promise.all(trackedTasks);
                 }).then(function () {
                     projectReady[targetId] = true;
+                    if (typeof reportProgress === 'function') {
+                        reportProgress(100);
+                    }
                 });
 
                 return projectPromises[targetId];
@@ -190,7 +237,7 @@
                 queuedTarget = targetId;
                 showLoading(targetId);
 
-                prepareProject(targetId).then(function () {
+                prepareProject(targetId, setLoadingProgress).then(function () {
                     if (queuedTarget === targetId) {
                         openQueuedProject();
                         window.requestAnimationFrame(function () {
