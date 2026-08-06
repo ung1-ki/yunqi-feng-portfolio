@@ -1,0 +1,70 @@
+name: Deploy to Rainyun
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rainyun-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish portfolio
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: http://yunqifeng.cn/
+
+    steps:
+      - name: Configure deployment SSH key
+        env:
+          DEPLOY_KEY: ${{ secrets.RAINYUN_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.RAINYUN_KNOWN_HOSTS }}
+        run: |
+          set -u
+          test -n "$DEPLOY_KEY"
+          test -n "$KNOWN_HOSTS"
+          umask 077
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/rainyun_deploy
+          install -m 600 /dev/null ~/.ssh/known_hosts
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/rainyun_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy selected commit
+        env:
+          RAINYUN_HOST: ${{ secrets.RAINYUN_HOST }}
+        run: |
+          test -n "$RAINYUN_HOST"
+          ssh \
+            -i ~/.ssh/rainyun_deploy \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            deploy@"$RAINYUN_HOST" \
+            sudo -n -- /usr/local/sbin/deploy-yunqi-portfolio "$GITHUB_SHA"
+
+      - name: Verify public website
+        run: |
+          actual_sha="$(curl \
+            --fail \
+            --location \
+            --show-error \
+            --silent \
+            --retry 5 \
+            --retry-delay 3 \
+            --max-time 20 \
+            http://yunqifeng.cn/deployment-sha.txt)"
+          test "$actual_sha" = "$GITHUB_SHA"
+
+      - name: Remove deployment key
+        if: always()
+        run: rm -f ~/.ssh/rainyun_deploy ~/.ssh/known_hosts
