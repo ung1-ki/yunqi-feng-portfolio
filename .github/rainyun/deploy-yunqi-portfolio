@@ -1,0 +1,415 @@
+#!/bin/bash
+set -Eeuo pipefail
+umask 022
+PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export PATH
+
+[[ $# -eq 1 ]] || { echo "Exactly one Git commit SHA is required." >&2; exit 2; }
+TARGET_SHA="$1"
+[[ "${TARGET_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "A full lowercase 40-character Git commit SHA is required." >&2; exit 2; }
+
+REPOSITORY_URL="https://github.com/ung1-ki/yunqi-feng-portfolio.git"
+REPOSITORY_DIR="/opt/yunqi-feng-portfolio"
+REPOSITORY_MARKER=".yunqi-deploy-repository"
+WWW_ROOT="/www/wwwroot"
+LIVE_PATH="${WWW_ROOT}/free.hennessykr.info"
+RELEASES_DIR="${WWW_ROOT}/.yunqi-feng-releases"
+PREVIOUS_LINK="${WWW_ROOT}/.yunqi-feng-previous-release"
+MEDIA_ROOT="${WWW_ROOT}/.yunqi-feng-media"
+MEDIA_VERSION="v1"
+MEDIA_VERSION_DIR="${MEDIA_ROOT}/${MEDIA_VERSION}"
+MEDIA_READY_MARKER="${MEDIA_VERSION_DIR}/.ready"
+MEDIA_MANIFEST="${MEDIA_VERSION_DIR}/SHA256SUMS"
+MEDIA_SAMPLE_PATH="${MEDIA_VERSION}/animation/pathway-traces.mp4"
+MEDIA_DECLARATION_FILE=".rainyun-media-version"
+LOCK_FILE="/run/lock/yunqi-feng-deploy.lock"
+MARKER_FILE=".yunqi-portfolio-managed"
+HEALTH_FILE="deployment-sha.txt"
+PROJECT_MARKER="yunqi-feng-portfolio"
+
+STAGE_DIR="${RELEASES_DIR}/.staging-${TARGET_SHA}-$$"
+RELEASE_DIR="${RELEASES_DIR}/${TARGET_SHA}"
+REPOSITORY_STAGE="/opt/.yunqi-feng-repository-$$"
+LIVE_TEMP="${WWW_ROOT}/.yunqi-feng-live-link-$$"
+PREVIOUS_TEMP="${WWW_ROOT}/.yunqi-feng-previous-link-$$"
+
+SWITCHED=0
+CREATED_RELEASE=0
+ROLLBACK_TARGET=""
+MIGRATED_BOOTSTRAP=0
+BOOTSTRAP_DIR=""
+HAD_PREVIOUS_LINK=0
+ORIGINAL_PREVIOUS_TARGET=""
+PREVIOUS_MODIFIED=0
+CREATED_MEDIA_LINK=0
+CREATED_MEDIA_LINK_PATH=""
+
+fail() {
+    echo "$1" >&2
+    exit "${2:-1}"
+}
+
+assert_root_owned_directory() {
+    local candidate="$1"
+    [[ -d "${candidate}" && ! -L "${candidate}" ]] || fail "Unsafe directory: ${candidate}" 3
+    [[ "$(readlink -f -- "${candidate}")" == "${candidate}" ]] || fail "Unexpected directory path: ${candidate}" 3
+    [[ "$(stat -c '%U:%G' "${candidate}")" == "root:root" ]] || fail "Directory must be owned by root: ${candidate}" 3
+    [[ $((8#$(stat -c '%a' "${candidate}") & 8#022)) -eq 0 ]] || fail "Directory is group/other writable: ${candidate}" 3
+}
+
+expected_media_manifest() {
+    cat <<'EOF'
+836a9f4f9666269b0fb068e11b1e03f186422491ff8683cbb5ab85ddfe9421d2  animation/pathway-traces.mp4
+736d52aff5e95c40e80ed06667c0096bdec29abbef31aa2ef6e224264c893947  film/sunspots.mp4
+8b55c5d05a38d5c035704a57224df97fdde18b7e061c62e4b7f7123375147423  sf/2.1-web.mp4
+e90ac25517066eb88d7ff0ddfafd63025e3ebb48c8bd78a0730047be31e8216f  sf/2.2-web.mp4
+b0e734702115cefa4972a4fbb74daffdeb033110435d69c774dd24acfa3f86d5  sf/2.3-web.mp4
+e52391fe635f81bc33a75d0b75626518056bc974900f422f7d22a9c4addd5497  sf/2.4-web.mp4
+bdf50f48cea5323e13d146f1e69dffba09c99cd50e8d03cb3cb1859e8b5dd411  sf/2.5-web.mp4
+591cfd47c0ca20c3f28ed9bb5d740f485f4f34f16ee87d3a90337c23c64cf2e9  weibo/campaign-teaser.mp4
+c88b73011c39c75b6b808fd3f78296ab5650b35687c6db666a2ad5dcfb739be5  weibo/tourism-marathon-film.mp4
+98fddbe87f82aeb53ae0647d1d01ee255866b7000df6c60f4174f012943a8c0c  weibo/kol-vlog.mp4
+EOF
+}
+
+assert_media_tree() {
+    local relative_path expected_mode directory
+    assert_root_owned_directory "${MEDIA_ROOT}"
+    assert_root_owned_directory "${MEDIA_VERSION_DIR}"
+    if find -P "${MEDIA_VERSION_DIR}" -type l -print -quit | grep -q .; then
+        fail "Portfolio media contains symbolic links." 3
+    fi
+    for directory in \
+        "${MEDIA_VERSION_DIR}/animation" \
+        "${MEDIA_VERSION_DIR}/film" \
+        "${MEDIA_VERSION_DIR}/sf" \
+        "${MEDIA_VERSION_DIR}/weibo"
+    do
+        assert_root_owned_directory "${directory}"
+        [[ "$(stat -c '%a' "${directory}")" == "755" ]] || fail "Portfolio media directory has an unsafe mode: ${directory}" 3
+    done
+    [[ -f "${MEDIA_READY_MARKER}" && ! -L "${MEDIA_READY_MARKER}" ]] || fail "Portfolio media is not ready." 3
+    [[ "$(stat -c '%U:%G' "${MEDIA_READY_MARKER}")" == "root:root" ]] || fail "Portfolio media marker must be owned by root." 3
+    [[ "$(stat -c '%a' "${MEDIA_READY_MARKER}")" == "644" ]] || fail "Portfolio media marker has an unsafe mode." 3
+    [[ "$(cat -- "${MEDIA_READY_MARKER}")" == "yunqi-portfolio-media-v1" ]] || fail "Portfolio media marker is invalid." 3
+    [[ -f "${MEDIA_MANIFEST}" && ! -L "${MEDIA_MANIFEST}" ]] || fail "Portfolio media manifest is missing." 3
+    [[ "$(stat -c '%U:%G' "${MEDIA_MANIFEST}")" == "root:root" ]] || fail "Portfolio media manifest must be owned by root." 3
+    [[ "$(stat -c '%a' "${MEDIA_MANIFEST}")" == "644" ]] || fail "Portfolio media manifest has an unsafe mode." 3
+    cmp -s -- "${MEDIA_MANIFEST}" <(expected_media_manifest) || fail "Portfolio media manifest is unexpected." 3
+
+    for relative_path in \
+        animation/pathway-traces.mp4 \
+        film/sunspots.mp4 \
+        sf/2.1-web.mp4 \
+        sf/2.2-web.mp4 \
+        sf/2.3-web.mp4 \
+        sf/2.4-web.mp4 \
+        sf/2.5-web.mp4 \
+        weibo/campaign-teaser.mp4 \
+        weibo/tourism-marathon-film.mp4 \
+        weibo/kol-vlog.mp4
+    do
+        [[ -f "${MEDIA_VERSION_DIR}/${relative_path}" && ! -L "${MEDIA_VERSION_DIR}/${relative_path}" ]] || fail "Portfolio media file is missing: ${relative_path}" 3
+        [[ "$(readlink -f -- "${MEDIA_VERSION_DIR}/${relative_path}")" == "${MEDIA_VERSION_DIR}/${relative_path}" ]] || fail "Portfolio media path escapes its version directory: ${relative_path}" 3
+        [[ "$(stat -c '%U:%G' "${MEDIA_VERSION_DIR}/${relative_path}")" == "root:root" ]] || fail "Portfolio media file must be owned by root: ${relative_path}" 3
+        expected_mode="$(stat -c '%a' "${MEDIA_VERSION_DIR}/${relative_path}")"
+        [[ "${expected_mode}" == "644" ]] || fail "Portfolio media file has an unsafe mode: ${relative_path}" 3
+    done
+    (cd "${MEDIA_VERSION_DIR}" && expected_media_manifest | sha256sum --check --strict --status -) || fail "Portfolio media checksum verification failed." 3
+}
+
+ensure_release_media_link() {
+    local release_dir="$1"
+    local media_link="${release_dir}/media"
+    is_managed_release "${release_dir}" || fail "Refusing to add media to an unmanaged release." 3
+
+    if [[ -e "${media_link}" || -L "${media_link}" ]]; then
+        [[ -L "${media_link}" ]] || fail "Release media path is not a symlink." 3
+        [[ "$(readlink -f -- "${media_link}")" == "${MEDIA_ROOT}" ]] || fail "Release media link points to an unexpected path." 3
+    else
+        ln -s -- "${MEDIA_ROOT}" "${media_link}"
+        CREATED_MEDIA_LINK=1
+        CREATED_MEDIA_LINK_PATH="${media_link}"
+    fi
+    chown -h root:www "${media_link}"
+}
+
+release_media_version() {
+    local release_dir="$1"
+    local declaration="${release_dir}/${MEDIA_DECLARATION_FILE}"
+    if [[ ! -e "${declaration}" && ! -L "${declaration}" ]]; then
+        printf '%s' ""
+        return 0
+    fi
+    [[ -f "${declaration}" && ! -L "${declaration}" ]] || fail "Release media declaration is unsafe." 3
+    [[ "$(cat -- "${declaration}")" == "${MEDIA_VERSION}" ]] || fail "Release requests an unsupported media version." 3
+    printf '%s' "${MEDIA_VERSION}"
+}
+
+verify_media_http() {
+    local relative_path http_code content_type downloaded_size
+    for relative_path in \
+        animation/pathway-traces.mp4 \
+        film/sunspots.mp4 \
+        sf/2.1-web.mp4 \
+        sf/2.2-web.mp4 \
+        sf/2.3-web.mp4 \
+        sf/2.4-web.mp4 \
+        sf/2.5-web.mp4 \
+        weibo/campaign-teaser.mp4 \
+        weibo/tourism-marathon-film.mp4 \
+        weibo/kol-vlog.mp4
+    do
+        read -r http_code content_type downloaded_size <<< "$(curl --fail --silent --show-error --max-time 20 \
+            --resolve 'yunqifeng.cn:443:127.0.0.1' \
+            --range 0-0 \
+            --output /dev/null \
+            --write-out '%{http_code} %{content_type} %{size_download}' \
+            "https://yunqifeng.cn/media/${MEDIA_VERSION}/${relative_path}")"
+        [[ "${http_code}" == "206" ]] || fail "Local media range validation failed: ${relative_path}" 7
+        [[ "${content_type}" == "video/mp4" ]] || fail "Local media content type validation failed: ${relative_path}" 7
+        [[ "${downloaded_size}" == "1" ]] || fail "Local media range returned the wrong size: ${relative_path}" 7
+    done
+}
+
+is_managed_release() {
+    local candidate="$1"
+    [[ -d "${candidate}" && ! -L "${candidate}" ]] || return 1
+    [[ "$(readlink -f -- "${candidate}")" == "${RELEASES_DIR}"/* ]] || return 1
+    [[ -f "${candidate}/${MARKER_FILE}" ]] || return 1
+    [[ "$(cat -- "${candidate}/${MARKER_FILE}")" == "${PROJECT_MARKER}" ]]
+}
+
+safe_remove_release() {
+    local candidate="$1"
+    is_managed_release "${candidate}" || fail "Refusing to remove an unmanaged release: ${candidate}" 3
+    rm -rf --one-file-system -- "${candidate}"
+}
+
+switch_live_link() {
+    local target="$1"
+    is_managed_release "${target}" || fail "Refusing to switch to an unmanaged release." 3
+    rm -f -- "${LIVE_TEMP}"
+    ln -s -- "${target}" "${LIVE_TEMP}"
+    mv -Tf -- "${LIVE_TEMP}" "${LIVE_PATH}"
+}
+
+cleanup() {
+    local status=$?
+    trap - EXIT INT TERM
+
+    rm -f -- "${LIVE_TEMP}" "${PREVIOUS_TEMP}"
+
+    if [[ -d "${STAGE_DIR}" && "${STAGE_DIR}" == "${RELEASES_DIR}/.staging-"* ]]; then
+        rm -rf --one-file-system -- "${STAGE_DIR}"
+    fi
+    if [[ -d "${REPOSITORY_STAGE}" && "${REPOSITORY_STAGE}" == "/opt/.yunqi-feng-repository-"* ]]; then
+        rm -rf --one-file-system -- "${REPOSITORY_STAGE}"
+    fi
+
+    if (( status != 0 && MIGRATED_BOOTSTRAP == 1 )) && is_managed_release "${BOOTSTRAP_DIR}"; then
+        echo "Deployment failed; restoring the original live directory." >&2
+        if [[ -L "${LIVE_PATH}" ]]; then
+            rm -f -- "${LIVE_PATH}"
+        fi
+        if [[ ! -e "${LIVE_PATH}" && ! -L "${LIVE_PATH}" ]]; then
+            mv -T -- "${BOOTSTRAP_DIR}" "${LIVE_PATH}"
+        else
+            echo "Could not restore the original directory because the live path is occupied." >&2
+        fi
+        if [[ -L "${PREVIOUS_LINK}" ]]; then
+            rm -f -- "${PREVIOUS_LINK}"
+        fi
+        if (( HAD_PREVIOUS_LINK == 1 )) && is_managed_release "${ORIGINAL_PREVIOUS_TARGET}"; then
+            ln -s -- "${ORIGINAL_PREVIOUS_TARGET}" "${PREVIOUS_TEMP}"
+            mv -Tf -- "${PREVIOUS_TEMP}" "${PREVIOUS_LINK}"
+        fi
+    elif (( status != 0 && SWITCHED == 1 )) && is_managed_release "${ROLLBACK_TARGET}"; then
+        echo "Deployment failed; restoring the previous release." >&2
+        switch_live_link "${ROLLBACK_TARGET}"
+    fi
+
+    if (( status != 0 && CREATED_RELEASE == 1 )) && is_managed_release "${RELEASE_DIR}"; then
+        if [[ "$(readlink -f -- "${LIVE_PATH}" 2>/dev/null || true)" != "${RELEASE_DIR}" ]]; then
+            safe_remove_release "${RELEASE_DIR}"
+        fi
+    fi
+
+    if (( status != 0 && CREATED_MEDIA_LINK == 1 )) && [[ -L "${CREATED_MEDIA_LINK_PATH}" ]]; then
+        rm -f -- "${CREATED_MEDIA_LINK_PATH}"
+    fi
+
+    if (( status != 0 && PREVIOUS_MODIFIED == 1 )); then
+        rm -f -- "${PREVIOUS_LINK}"
+        if (( HAD_PREVIOUS_LINK == 1 )) && is_managed_release "${ORIGINAL_PREVIOUS_TARGET}"; then
+            ln -s -- "${ORIGINAL_PREVIOUS_TARGET}" "${PREVIOUS_TEMP}"
+            mv -Tf -- "${PREVIOUS_TEMP}" "${PREVIOUS_LINK}"
+        fi
+    fi
+
+    exit "${status}"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+[[ "${LIVE_PATH}" == "/www/wwwroot/free.hennessykr.info" ]] || fail "Unexpected live path." 2
+
+exec 9>"${LOCK_FILE}"
+flock -n 9 || fail "Another portfolio deployment is already running." 4
+
+assert_root_owned_directory "/opt"
+assert_root_owned_directory "${WWW_ROOT}"
+if [[ -e "${RELEASES_DIR}" || -L "${RELEASES_DIR}" ]]; then
+    assert_root_owned_directory "${RELEASES_DIR}"
+else
+    install -d -m 0755 -o root -g root "${RELEASES_DIR}"
+fi
+
+if [[ ! -e "${REPOSITORY_DIR}" && ! -L "${REPOSITORY_DIR}" ]]; then
+    [[ ! -e "${REPOSITORY_STAGE}" && ! -L "${REPOSITORY_STAGE}" ]] || fail "Temporary repository path already exists." 3
+    git -c core.hooksPath=/dev/null -c protocol.allow=never -c protocol.https.allow=always clone --filter=blob:none --no-checkout "${REPOSITORY_URL}" "${REPOSITORY_STAGE}"
+    printf '%s\n' "${PROJECT_MARKER}" > "${REPOSITORY_STAGE}/${REPOSITORY_MARKER}"
+    chown -R root:root "${REPOSITORY_STAGE}"
+    mv -T -- "${REPOSITORY_STAGE}" "${REPOSITORY_DIR}"
+fi
+
+assert_root_owned_directory "${REPOSITORY_DIR}"
+[[ -d "${REPOSITORY_DIR}/.git" && ! -L "${REPOSITORY_DIR}/.git" ]] || fail "Repository metadata is missing or unsafe." 3
+[[ "$(cat -- "${REPOSITORY_DIR}/${REPOSITORY_MARKER}" 2>/dev/null || true)" == "${PROJECT_MARKER}" ]] || fail "Repository is not managed by this deployer." 3
+[[ "$(git -C "${REPOSITORY_DIR}" remote get-url origin)" == "${REPOSITORY_URL}" ]] || fail "Repository origin is unexpected." 3
+if find "${REPOSITORY_DIR}" ! -user root -print -quit | grep -q .; then
+    fail "Repository contains paths not owned by root." 3
+fi
+if find "${REPOSITORY_DIR}" -type l -print -quit | grep -q .; then
+    fail "Repository contains symbolic links." 3
+fi
+if find "${REPOSITORY_DIR}" \( -perm -002 -o -perm -020 \) -print -quit | grep -q .; then
+    fail "Repository contains group/other-writable paths." 3
+fi
+
+git -c core.hooksPath=/dev/null -c protocol.allow=never -c protocol.https.allow=always -C "${REPOSITORY_DIR}" fetch --force --prune origin main
+REMOTE_SHA="$(git -C "${REPOSITORY_DIR}" rev-parse origin/main)"
+[[ "${TARGET_SHA}" == "${REMOTE_SHA}" ]] || fail "Requested commit is no longer the head of origin/main." 5
+
+if [[ ! -e "${RELEASE_DIR}" && ! -L "${RELEASE_DIR}" ]]; then
+    [[ ! -e "${STAGE_DIR}" && ! -L "${STAGE_DIR}" ]] || fail "Temporary release path already exists." 3
+    install -d -m 0755 -o root -g root "${STAGE_DIR}"
+    git -C "${REPOSITORY_DIR}" archive "${TARGET_SHA}" | tar -x -C "${STAGE_DIR}"
+
+    if find "${STAGE_DIR}" -type l -print -quit | grep -q .; then
+        fail "Symlinks are not allowed in the deployed website." 6
+    fi
+
+    rm -rf --one-file-system -- "${STAGE_DIR}/.github"
+    rm -f -- \
+        "${STAGE_DIR}/.gitattributes" \
+        "${STAGE_DIR}/.gitignore" \
+        "${STAGE_DIR}/.nojekyll" \
+        "${STAGE_DIR}/CODEX_HANDOFF.md" \
+        "${STAGE_DIR}/INTERACTION_INVENTORY.md" \
+        "${STAGE_DIR}/README.md" \
+        "${STAGE_DIR}/range_server.py" \
+        "${STAGE_DIR}/script_backup.js"
+
+    test -s "${STAGE_DIR}/index.html"
+    test -s "${STAGE_DIR}/script-flipbook.js"
+    printf '%s\n' "${PROJECT_MARKER}" > "${STAGE_DIR}/${MARKER_FILE}"
+    printf '%s\n' "${TARGET_SHA}" > "${STAGE_DIR}/${HEALTH_FILE}"
+    chown -R root:www "${STAGE_DIR}"
+    find "${STAGE_DIR}" -type d -exec chmod 0755 {} +
+    find "${STAGE_DIR}" -type f -exec chmod 0644 {} +
+    mv -T -- "${STAGE_DIR}" "${RELEASE_DIR}"
+    CREATED_RELEASE=1
+else
+    is_managed_release "${RELEASE_DIR}" || fail "Existing release is not managed by this deployer." 3
+    [[ "$(cat -- "${RELEASE_DIR}/${HEALTH_FILE}")" == "${TARGET_SHA}" ]] || fail "Existing release has the wrong health marker." 3
+fi
+
+RELEASE_MEDIA_VERSION="$(release_media_version "${RELEASE_DIR}")"
+if [[ -n "${RELEASE_MEDIA_VERSION}" ]]; then
+    assert_media_tree
+    ensure_release_media_link "${RELEASE_DIR}"
+fi
+
+NGINX_CONFIG="$(nginx -T 2>&1)"
+if grep -E '^[[:space:]]*disable_symlinks[[:space:]]+(on|if_not_owner)' <<< "${NGINX_CONFIG}" >/dev/null; then
+    fail "Nginx is configured to reject symbolic-link releases." 6
+fi
+if [[ -n "${RELEASE_MEDIA_VERSION}" ]]; then
+    verify_media_http
+fi
+
+if [[ -e "${PREVIOUS_LINK}" || -L "${PREVIOUS_LINK}" ]]; then
+    [[ -L "${PREVIOUS_LINK}" ]] || fail "The previous-release path is not a symlink." 3
+    ORIGINAL_PREVIOUS_TARGET="$(readlink -f -- "${PREVIOUS_LINK}")"
+    is_managed_release "${ORIGINAL_PREVIOUS_TARGET}" || fail "The existing previous-release link is unmanaged." 3
+    HAD_PREVIOUS_LINK=1
+fi
+
+if [[ -L "${LIVE_PATH}" ]]; then
+    CURRENT_TARGET="$(readlink -f -- "${LIVE_PATH}")"
+    is_managed_release "${CURRENT_TARGET}" || fail "The live symlink does not point to a managed release." 3
+    if [[ "${CURRENT_TARGET}" == "${RELEASE_DIR}" ]]; then
+        LOCAL_SHA="$(curl --fail --silent --show-error --max-time 15 \
+            --resolve 'yunqifeng.cn:443:127.0.0.1' \
+            "https://yunqifeng.cn/${HEALTH_FILE}")"
+        [[ "${LOCAL_SHA}" == "${TARGET_SHA}" ]] || fail "Local website validation returned the wrong release." 7
+        CREATED_MEDIA_LINK=0
+        echo "Portfolio already deployed successfully: ${TARGET_SHA}"
+        exit 0
+    fi
+fi
+
+if [[ -L "${LIVE_PATH}" ]]; then
+    ROLLBACK_TARGET="$(readlink -f -- "${LIVE_PATH}")"
+    is_managed_release "${ROLLBACK_TARGET}" || fail "The live symlink does not point to a managed release." 3
+elif [[ -d "${LIVE_PATH}" ]]; then
+    [[ -f "${LIVE_PATH}/${MARKER_FILE}" ]] || fail "The existing live directory is not marked for this project." 3
+    [[ "$(cat -- "${LIVE_PATH}/${MARKER_FILE}")" == "${PROJECT_MARKER}" ]] || fail "The live directory has the wrong project marker." 3
+    BOOTSTRAP_DIR="${RELEASES_DIR}/bootstrap-$(date +%Y%m%d%H%M%S)-$$"
+    [[ ! -e "${BOOTSTRAP_DIR}" && ! -L "${BOOTSTRAP_DIR}" ]] || fail "Bootstrap release already exists." 3
+    MIGRATED_BOOTSTRAP=1
+    mv -T -- "${LIVE_PATH}" "${BOOTSTRAP_DIR}"
+    ln -s -- "${BOOTSTRAP_DIR}" "${LIVE_PATH}"
+    ROLLBACK_TARGET="${BOOTSTRAP_DIR}"
+else
+    fail "The configured live path does not exist." 3
+fi
+
+is_managed_release "${ROLLBACK_TARGET}" || fail "The previous release is not managed." 3
+
+rm -f -- "${PREVIOUS_TEMP}"
+ln -s -- "${ROLLBACK_TARGET}" "${PREVIOUS_TEMP}"
+mv -Tf -- "${PREVIOUS_TEMP}" "${PREVIOUS_LINK}"
+PREVIOUS_MODIFIED=1
+
+SWITCHED=1
+switch_live_link "${RELEASE_DIR}"
+
+LOCAL_SHA="$(curl --fail --silent --show-error --max-time 15 \
+    --resolve 'yunqifeng.cn:443:127.0.0.1' \
+    "https://yunqifeng.cn/${HEALTH_FILE}")"
+[[ "${LOCAL_SHA}" == "${TARGET_SHA}" ]] || fail "Local website validation returned the wrong release." 7
+
+if [[ -n "${RELEASE_MEDIA_VERSION}" ]]; then
+    verify_media_http
+fi
+
+CURRENT_TARGET="$(readlink -f -- "${LIVE_PATH}")"
+PREVIOUS_TARGET="$(readlink -f -- "${PREVIOUS_LINK}")"
+for candidate in "${RELEASES_DIR}"/*; do
+    [[ -d "${candidate}" ]] || continue
+    candidate_resolved="$(readlink -f -- "${candidate}")"
+    if [[ "${candidate_resolved}" != "${CURRENT_TARGET}" && "${candidate_resolved}" != "${PREVIOUS_TARGET}" ]]; then
+        safe_remove_release "${candidate}"
+    fi
+done
+
+SWITCHED=0
+MIGRATED_BOOTSTRAP=0
+CREATED_RELEASE=0
+PREVIOUS_MODIFIED=0
+CREATED_MEDIA_LINK=0
+echo "Portfolio deployed successfully: ${TARGET_SHA}"

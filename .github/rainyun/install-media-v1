@@ -1,0 +1,386 @@
+#!/bin/bash
+set -Eeuo pipefail
+umask 022
+PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export PATH
+LC_ALL=C
+export LC_ALL
+
+[[ $# -eq 0 ]] || { echo "This installer does not accept arguments." >&2; exit 2; }
+[[ "$(id -u)" -eq 0 ]] || { echo "This installer must run as root." >&2; exit 2; }
+
+WWW_ROOT="/www/wwwroot"
+LIVE_PATH="${WWW_ROOT}/free.hennessykr.info"
+RELEASES_DIR="${WWW_ROOT}/.yunqi-feng-releases"
+MEDIA_ROOT="${WWW_ROOT}/.yunqi-feng-media"
+MEDIA_VERSION="v1"
+MEDIA_VERSION_DIR="${MEDIA_ROOT}/${MEDIA_VERSION}"
+MEDIA_STAGE="${WWW_ROOT}/.yunqi-feng-media-staging-${MEDIA_VERSION}"
+READY_VALUE="yunqi-portfolio-media-v1"
+LOCK_FILE="/run/lock/yunqi-feng-deploy.lock"
+PROJECT_MARKER="yunqi-feng-portfolio"
+MARKER_FILE=".yunqi-portfolio-managed"
+DEPLOYER_PATH="/usr/local/sbin/deploy-yunqi-portfolio"
+DEPLOYER_TEMP="/usr/local/sbin/.deploy-yunqi-portfolio.media-v1.$$"
+DEPLOYER_URL="https://raw.githubusercontent.com/ung1-ki/yunqi-feng-portfolio/main/.github/rainyun/deploy-yunqi-portfolio"
+ORIGINAL_DEPLOYER_SHA="ff919cec05346ffa42a466162c94b6e78825ca145ffa0dffa693ef68f68037c9"
+EXPECTED_DEPLOYER_SHA="b6174d76803a02a855567aff196930a9e12e529f22968c68a8f0461ac4592daf"
+RELEASE_BASE_URL="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1"
+TOTAL_BYTES=1111028268
+RESERVE_BYTES=1073741824
+
+CREATED_LIVE_MEDIA_LINK=0
+LIVE_MEDIA_LINK=""
+
+fail() {
+    echo "$1" >&2
+    exit "${2:-1}"
+}
+
+expected_manifest() {
+    cat <<'EOF'
+836a9f4f9666269b0fb068e11b1e03f186422491ff8683cbb5ab85ddfe9421d2  animation/pathway-traces.mp4
+736d52aff5e95c40e80ed06667c0096bdec29abbef31aa2ef6e224264c893947  film/sunspots.mp4
+8b55c5d05a38d5c035704a57224df97fdde18b7e061c62e4b7f7123375147423  sf/2.1-web.mp4
+e90ac25517066eb88d7ff0ddfafd63025e3ebb48c8bd78a0730047be31e8216f  sf/2.2-web.mp4
+b0e734702115cefa4972a4fbb74daffdeb033110435d69c774dd24acfa3f86d5  sf/2.3-web.mp4
+e52391fe635f81bc33a75d0b75626518056bc974900f422f7d22a9c4addd5497  sf/2.4-web.mp4
+bdf50f48cea5323e13d146f1e69dffba09c99cd50e8d03cb3cb1859e8b5dd411  sf/2.5-web.mp4
+591cfd47c0ca20c3f28ed9bb5d740f485f4f34f16ee87d3a90337c23c64cf2e9  weibo/campaign-teaser.mp4
+c88b73011c39c75b6b808fd3f78296ab5650b35687c6db666a2ad5dcfb739be5  weibo/tourism-marathon-film.mp4
+98fddbe87f82aeb53ae0647d1d01ee255866b7000df6c60f4174f012943a8c0c  weibo/kol-vlog.mp4
+EOF
+}
+
+source_manifest() {
+    cat <<EOF
+animation/pathway-traces.mp4|68279002|836a9f4f9666269b0fb068e11b1e03f186422491ff8683cbb5ab85ddfe9421d2|${RELEASE_BASE_URL}/pathway-traces.mp4
+film/sunspots.mp4|151829743|736d52aff5e95c40e80ed06667c0096bdec29abbef31aa2ef6e224264c893947|${RELEASE_BASE_URL}/sunspots.mp4
+sf/2.1-web.mp4|98272928|8b55c5d05a38d5c035704a57224df97fdde18b7e061c62e4b7f7123375147423|${RELEASE_BASE_URL}/2.1-web.mp4
+sf/2.2-web.mp4|114560784|e90ac25517066eb88d7ff0ddfafd63025e3ebb48c8bd78a0730047be31e8216f|${RELEASE_BASE_URL}/2.2-web.mp4
+sf/2.3-web.mp4|90335889|b0e734702115cefa4972a4fbb74daffdeb033110435d69c774dd24acfa3f86d5|${RELEASE_BASE_URL}/2.3-web.mp4
+sf/2.4-web.mp4|117275910|e52391fe635f81bc33a75d0b75626518056bc974900f422f7d22a9c4addd5497|${RELEASE_BASE_URL}/2.4-web.mp4
+sf/2.5-web.mp4|99484877|bdf50f48cea5323e13d146f1e69dffba09c99cd50e8d03cb3cb1859e8b5dd411|${RELEASE_BASE_URL}/2.5-web.mp4
+weibo/campaign-teaser.mp4|99251825|591cfd47c0ca20c3f28ed9bb5d740f485f4f34f16ee87d3a90337c23c64cf2e9|${RELEASE_BASE_URL}/rainyun-v1-campaign-teaser.mp4
+weibo/tourism-marathon-film.mp4|134318137|c88b73011c39c75b6b808fd3f78296ab5650b35687c6db666a2ad5dcfb739be5|${RELEASE_BASE_URL}/rainyun-v1-tourism-marathon-film.mp4
+weibo/kol-vlog.mp4|137419173|98fddbe87f82aeb53ae0647d1d01ee255866b7000df6c60f4174f012943a8c0c|${RELEASE_BASE_URL}/rainyun-v1-kol-vlog.mp4
+EOF
+}
+
+assert_root_directory() {
+    local candidate="$1"
+    [[ -d "${candidate}" && ! -L "${candidate}" ]] || fail "Unsafe directory: ${candidate}" 3
+    [[ "$(readlink -f -- "${candidate}")" == "${candidate}" ]] || fail "Unexpected directory path: ${candidate}" 3
+    [[ "$(stat -c '%U:%G' "${candidate}")" == "root:root" ]] || fail "Directory is not root-owned: ${candidate}" 3
+    [[ $((8#$(stat -c '%a' "${candidate}") & 8#022)) -eq 0 ]] || fail "Directory is group/other writable: ${candidate}" 3
+}
+
+preflight_tools() {
+    local command_name curl_help sha_help
+    for command_name in awk cat chmod chown cmp cp curl dd df dirname find flock grep id install ln mv nginx readlink rm sha256sum stat sync tail tr; do
+        command -v "${command_name}" >/dev/null 2>&1 || fail "Required command is unavailable: ${command_name}" 3
+    done
+    curl_help="$(curl --help all 2>/dev/null)"
+    sha_help="$(sha256sum --help 2>/dev/null)"
+    grep -q -- '--retry-all-errors' <<< "${curl_help}" || fail "Curl is too old for safe retried downloads." 3
+    grep -q -- '--strict' <<< "${sha_help}" || fail "sha256sum lacks strict verification support." 3
+    grep -q -- '--status' <<< "${sha_help}" || fail "sha256sum lacks status verification support." 3
+    df --output=avail -B1 "${WWW_ROOT}" >/dev/null 2>&1 || fail "df lacks required byte/output support." 3
+}
+
+assert_free_space() {
+    local additional_bytes="$1" available_bytes required_bytes
+    [[ "${additional_bytes}" =~ ^[0-9]+$ ]] || fail "Invalid free-space request." 3
+    available_bytes="$(df --output=avail -B1 "${WWW_ROOT}" | tail -n 1 | tr -d ' ')"
+    [[ "${available_bytes}" =~ ^[0-9]+$ ]] || fail "Could not determine free disk space." 3
+    required_bytes=$((additional_bytes + RESERVE_BYTES))
+    [[ "${available_bytes}" -ge "${required_bytes}" ]] || fail "Not enough free disk space; migration preserves at least 1 GiB free." 3
+}
+
+verify_file() {
+    local base="$1" relative_path="$2" expected_size="$3" expected_sha="$4"
+    local candidate="${base}/${relative_path}"
+    [[ -f "${candidate}" && ! -L "${candidate}" ]] || return 1
+    [[ "$(readlink -f -- "${candidate}")" == "${candidate}" ]] || return 1
+    [[ "$(stat -c '%s' "${candidate}")" == "${expected_size}" ]] || return 1
+    [[ "$(sha256sum -- "${candidate}" | awk '{print $1}')" == "${expected_sha}" ]] || return 1
+}
+
+verify_media_tree() {
+    local base="$1" relative_path expected_size expected_sha source_url directory
+    assert_root_directory "${base}"
+    if find -P "${base}" -type l -print -quit | grep -q .; then
+        fail "Media tree contains a symbolic link: ${base}" 3
+    fi
+    for directory in animation film sf weibo; do
+        assert_root_directory "${base}/${directory}"
+        [[ "$(stat -c '%a' "${base}/${directory}")" == "755" ]] || fail "Media directory has an unsafe mode: ${directory}" 3
+    done
+    while IFS='|' read -r relative_path expected_size expected_sha source_url; do
+        verify_file "${base}" "${relative_path}" "${expected_size}" "${expected_sha}" || fail "Media verification failed: ${relative_path}" 3
+        [[ "$(stat -c '%U:%G' "${base}/${relative_path}")" == "root:root" ]] || fail "Media file is not root-owned: ${relative_path}" 3
+        [[ "$(stat -c '%a' "${base}/${relative_path}")" == "644" ]] || fail "Media file has an unsafe mode: ${relative_path}" 3
+    done < <(source_manifest)
+    [[ -f "${base}/SHA256SUMS" && ! -L "${base}/SHA256SUMS" ]] || fail "Media checksum manifest is missing." 3
+    cmp -s -- "${base}/SHA256SUMS" <(expected_manifest) || fail "Media checksum manifest is unexpected." 3
+    [[ "$(stat -c '%U:%G' "${base}/SHA256SUMS")" == "root:root" ]] || fail "Media checksum manifest is not root-owned." 3
+    [[ "$(stat -c '%a' "${base}/SHA256SUMS")" == "644" ]] || fail "Media checksum manifest has an unsafe mode." 3
+    [[ -f "${base}/.ready" && ! -L "${base}/.ready" ]] || fail "Media ready marker is missing." 3
+    [[ "$(cat -- "${base}/.ready")" == "${READY_VALUE}" ]] || fail "Media ready marker is invalid." 3
+    [[ "$(stat -c '%U:%G' "${base}/.ready")" == "root:root" ]] || fail "Media ready marker is not root-owned." 3
+    [[ "$(stat -c '%a' "${base}/.ready")" == "644" ]] || fail "Media ready marker has an unsafe mode." 3
+}
+
+download_one() {
+    local relative_path="$1" expected_size="$2" expected_sha="$3" source_url="$4"
+    local destination="${MEDIA_STAGE}/${relative_path}"
+    local partial="${destination}.part"
+    local curl_status=0 partial_size=0
+
+    [[ "${relative_path}" =~ ^(animation|film|sf|weibo)/[A-Za-z0-9.-]+\.mp4$ ]] || fail "Unsafe media path: ${relative_path}" 3
+    [[ "${expected_size}" =~ ^[1-9][0-9]*$ ]] || fail "Invalid media size: ${relative_path}" 3
+    [[ "${expected_sha}" =~ ^[0-9a-f]{64}$ ]] || fail "Invalid media checksum: ${relative_path}" 3
+    [[ "${source_url}" == "${RELEASE_BASE_URL}/"* ]] || fail "Unexpected media source: ${relative_path}" 3
+
+    install -d -m 0755 -o root -g root "$(dirname -- "${destination}")"
+    if verify_file "${MEDIA_STAGE}" "${relative_path}" "${expected_size}" "${expected_sha}"; then
+        echo "Verified existing download: ${relative_path}"
+        return 0
+    fi
+    if [[ -e "${destination}" || -L "${destination}" ]]; then
+        fail "Completed media path is invalid: ${relative_path}" 3
+    fi
+    if [[ -L "${partial}" || ( -e "${partial}" && ! -f "${partial}" ) ]]; then
+        fail "Partial media path is unsafe: ${relative_path}" 3
+    fi
+    partial_size=0
+    if [[ -f "${partial}" ]]; then
+        partial_size="$(stat -c '%s' "${partial}")"
+        if [[ "${partial_size}" -eq "${expected_size}" ]]; then
+            if [[ "$(sha256sum -- "${partial}" | awk '{print $1}')" == "${expected_sha}" ]]; then
+                chown root:root "${partial}"
+                chmod 0644 "${partial}"
+                sync -f "${partial}"
+                mv -T -- "${partial}" "${destination}"
+                echo "Recovered completed download: ${relative_path}"
+                return 0
+            fi
+            rm -f -- "${partial}"
+            partial_size=0
+        elif [[ "${partial_size}" -gt "${expected_size}" ]]; then
+            rm -f -- "${partial}"
+            partial_size=0
+        fi
+    fi
+    assert_free_space "$((expected_size - partial_size))"
+
+    echo "Downloading: ${relative_path}"
+    set +e
+    curl \
+        --proto '=https' \
+        --proto-redir '=https' \
+        --fail \
+        --location \
+        --show-error \
+        --silent \
+        --retry 8 \
+        --retry-all-errors \
+        --retry-delay 3 \
+        --connect-timeout 20 \
+        --speed-limit 1024 \
+        --speed-time 120 \
+        --continue-at - \
+        --output "${partial}" \
+        "${source_url}"
+    curl_status=$?
+    set -e
+    if [[ "${curl_status}" -eq 33 ]]; then
+        echo "The source does not support resume; restarting this file."
+        rm -f -- "${partial}"
+        curl \
+            --proto '=https' \
+            --proto-redir '=https' \
+            --fail \
+            --location \
+            --show-error \
+            --silent \
+            --retry 8 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --connect-timeout 20 \
+            --speed-limit 1024 \
+            --speed-time 120 \
+            --output "${partial}" \
+            "${source_url}"
+    elif [[ "${curl_status}" -ne 0 ]]; then
+        fail "Download failed and can be resumed by rerunning: ${relative_path}" 8
+    fi
+
+    if [[ "$(stat -c '%s' "${partial}")" != "${expected_size}" ]]; then
+        rm -f -- "${partial}"
+        fail "Downloaded file has the wrong size and was discarded: ${relative_path}" 8
+    fi
+    if [[ "$(sha256sum -- "${partial}" | awk '{print $1}')" != "${expected_sha}" ]]; then
+        rm -f -- "${partial}"
+        fail "Downloaded file has the wrong checksum and was discarded: ${relative_path}" 8
+    fi
+    chown root:root "${partial}"
+    chmod 0644 "${partial}"
+    sync -f "${partial}"
+    mv -T -- "${partial}" "${destination}"
+}
+
+ensure_live_media_link() {
+    local live_target
+    [[ -L "${LIVE_PATH}" ]] || fail "The live website path is not a managed release link." 3
+    live_target="$(readlink -f -- "${LIVE_PATH}")"
+    [[ "${live_target}" == "${RELEASES_DIR}/"* ]] || fail "The live website points outside the managed releases." 3
+    [[ -f "${live_target}/${MARKER_FILE}" ]] || fail "The live release marker is missing." 3
+    [[ "$(cat -- "${live_target}/${MARKER_FILE}")" == "${PROJECT_MARKER}" ]] || fail "The live release marker is invalid." 3
+    LIVE_MEDIA_LINK="${live_target}/media"
+    if [[ -e "${LIVE_MEDIA_LINK}" || -L "${LIVE_MEDIA_LINK}" ]]; then
+        [[ -L "${LIVE_MEDIA_LINK}" ]] || fail "The live media path is not a symbolic link." 3
+        [[ "$(readlink -f -- "${LIVE_MEDIA_LINK}")" == "${MEDIA_ROOT}" ]] || fail "The live media link points to an unexpected path." 3
+    else
+        ln -s -- "${MEDIA_ROOT}" "${LIVE_MEDIA_LINK}"
+        CREATED_LIVE_MEDIA_LINK=1
+        chown -h root:www "${LIVE_MEDIA_LINK}"
+    fi
+}
+
+verify_http_range() {
+    local relative_path="$1" expected_size="$2" start="$3"
+    local header_file="/run/yunqi-media-header.$$" body_file="/run/yunqi-media-body.$$"
+    local http_code content_type downloaded_size
+    read -r http_code content_type downloaded_size <<< "$(curl \
+        --fail \
+        --silent \
+        --show-error \
+        --max-time 20 \
+        --max-redirs 0 \
+        --resolve 'yunqifeng.cn:443:127.0.0.1' \
+        --range "${start}-${start}" \
+        --dump-header "${header_file}" \
+        --output "${body_file}" \
+        --write-out '%{http_code} %{content_type} %{size_download}' \
+        "https://yunqifeng.cn/media/${MEDIA_VERSION}/${relative_path}")"
+    [[ "${http_code}" == "206" ]] || fail "HTTP range status is wrong: ${relative_path}" 9
+    [[ "${content_type}" == "video/mp4" ]] || fail "HTTP media type is wrong: ${relative_path}" 9
+    [[ "${downloaded_size}" == "1" ]] || fail "HTTP range size is wrong: ${relative_path}" 9
+    tr -d '\r' < "${header_file}" | grep -Eqi "^content-range: bytes ${start}-${start}/${expected_size}$" || fail "HTTP Content-Range is wrong: ${relative_path}" 9
+    cmp -s -- "${body_file}" <(dd if="${MEDIA_VERSION_DIR}/${relative_path}" bs=1 skip="${start}" count=1 status=none) || fail "HTTP range data differs from disk: ${relative_path}" 9
+    rm -f -- "${header_file}" "${body_file}"
+}
+
+verify_all_http_ranges() {
+    local relative_path expected_size expected_sha source_url middle last
+    while IFS='|' read -r relative_path expected_size expected_sha source_url; do
+        middle=$((expected_size / 2))
+        last=$((expected_size - 1))
+        verify_http_range "${relative_path}" "${expected_size}" 0
+        verify_http_range "${relative_path}" "${expected_size}" "${middle}"
+        verify_http_range "${relative_path}" "${expected_size}" "${last}"
+        echo "HTTP Range verified: ${relative_path}"
+    done < <(source_manifest)
+}
+
+install_deployer() {
+    local current_sha backup_path
+    [[ -f "${DEPLOYER_PATH}" && ! -L "${DEPLOYER_PATH}" ]] || fail "The existing deployer is missing or unsafe." 3
+    [[ "$(stat -c '%U:%G' "${DEPLOYER_PATH}")" == "root:root" ]] || fail "The existing deployer is not root-owned." 3
+    current_sha="$(sha256sum -- "${DEPLOYER_PATH}" | awk '{print $1}')"
+    if [[ "${current_sha}" == "${EXPECTED_DEPLOYER_SHA}" ]]; then
+        echo "Deployment helper is already current."
+        return 0
+    fi
+    [[ "${current_sha}" == "${ORIGINAL_DEPLOYER_SHA}" ]] || fail "The installed deployer differs from the reviewed version; refusing to overwrite it." 3
+
+    curl \
+        --proto '=https' \
+        --proto-redir '=https' \
+        --fail \
+        --location \
+        --show-error \
+        --silent \
+        --retry 5 \
+        --retry-all-errors \
+        --connect-timeout 20 \
+        --output "${DEPLOYER_TEMP}" \
+        "${DEPLOYER_URL}"
+    [[ "$(sha256sum -- "${DEPLOYER_TEMP}" | awk '{print $1}')" == "${EXPECTED_DEPLOYER_SHA}" ]] || fail "Downloaded deployer checksum is wrong." 3
+    chown root:root "${DEPLOYER_TEMP}"
+    chmod 0755 "${DEPLOYER_TEMP}"
+    backup_path="${DEPLOYER_PATH}.before-media-v1-$(date +%Y%m%d%H%M%S)"
+    cp --preserve=mode,ownership,timestamps -- "${DEPLOYER_PATH}" "${backup_path}"
+    mv -T -- "${DEPLOYER_TEMP}" "${DEPLOYER_PATH}"
+    echo "Installed deployment helper; backup: ${backup_path}"
+}
+
+cleanup() {
+    local status=$?
+    trap - EXIT INT TERM
+    rm -f -- "${DEPLOYER_TEMP}" "/run/yunqi-media-header.$$" "/run/yunqi-media-body.$$"
+    if (( status != 0 && CREATED_LIVE_MEDIA_LINK == 1 )) && [[ -L "${LIVE_MEDIA_LINK}" ]]; then
+        rm -f -- "${LIVE_MEDIA_LINK}"
+    fi
+    exit "${status}"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+[[ "${WWW_ROOT}" == "/www/wwwroot" ]] || fail "Unexpected web root." 2
+[[ "${MEDIA_ROOT}" == "/www/wwwroot/.yunqi-feng-media" ]] || fail "Unexpected media root." 2
+[[ "${MEDIA_STAGE}" == "/www/wwwroot/.yunqi-feng-media-staging-v1" ]] || fail "Unexpected staging path." 2
+
+exec 9>"${LOCK_FILE}"
+flock -n 9 || fail "Another portfolio deployment or migration is running." 4
+
+assert_root_directory "${WWW_ROOT}"
+assert_root_directory "${RELEASES_DIR}"
+preflight_tools
+if [[ -e "${MEDIA_ROOT}" || -L "${MEDIA_ROOT}" ]]; then
+    assert_root_directory "${MEDIA_ROOT}"
+else
+    install -d -m 0755 -o root -g root "${MEDIA_ROOT}"
+fi
+
+if [[ -e "${MEDIA_VERSION_DIR}" || -L "${MEDIA_VERSION_DIR}" ]]; then
+    verify_media_tree "${MEDIA_VERSION_DIR}"
+    echo "Media version ${MEDIA_VERSION} is already complete."
+else
+    if [[ -e "${MEDIA_STAGE}" || -L "${MEDIA_STAGE}" ]]; then
+        assert_root_directory "${MEDIA_STAGE}"
+        if find -P "${MEDIA_STAGE}" -type l -print -quit | grep -q .; then
+            fail "Media staging contains a symbolic link." 3
+        fi
+    else
+        assert_free_space "${TOTAL_BYTES}"
+        install -d -m 0755 -o root -g root "${MEDIA_STAGE}"
+    fi
+
+    while IFS='|' read -r relative_path expected_size expected_sha source_url; do
+        download_one "${relative_path}" "${expected_size}" "${expected_sha}" "${source_url}"
+    done < <(source_manifest)
+
+    expected_manifest > "${MEDIA_STAGE}/SHA256SUMS"
+    printf '%s\n' "${READY_VALUE}" > "${MEDIA_STAGE}/.ready"
+    chown -R root:root "${MEDIA_STAGE}"
+    find "${MEDIA_STAGE}" -type d -exec chmod 0755 {} +
+    find "${MEDIA_STAGE}" -type f -exec chmod 0644 {} +
+    verify_media_tree "${MEDIA_STAGE}"
+    assert_free_space 0
+    sync
+    mv -T -- "${MEDIA_STAGE}" "${MEDIA_VERSION_DIR}"
+    sync -f "${MEDIA_ROOT}"
+    verify_media_tree "${MEDIA_VERSION_DIR}"
+    echo "Installed immutable media version ${MEDIA_VERSION}."
+fi
+
+install_deployer
+ensure_live_media_link
+verify_all_http_ranges
+
+CREATED_LIVE_MEDIA_LINK=0
+echo "Rainyun media migration completed successfully."

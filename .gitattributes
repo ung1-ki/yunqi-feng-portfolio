@@ -5,3 +5,4 @@
 *.mp4 binary
 *.MP4 binary
 *.pdf binary
+.github/rainyun/* text eol=lf
