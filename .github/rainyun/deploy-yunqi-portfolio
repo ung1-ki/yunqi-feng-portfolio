@@ -337,8 +337,13 @@ NGINX_CONFIG="$(nginx -T 2>&1)"
 if grep -E '^[[:space:]]*disable_symlinks[[:space:]]+(on|if_not_owner)' <<< "${NGINX_CONFIG}" >/dev/null; then
     fail "Nginx is configured to reject symbolic-link releases." 6
 fi
-if [[ -n "${RELEASE_MEDIA_VERSION}" ]]; then
-    verify_media_http
+if [[ -n "${RELEASE_MEDIA_VERSION}" && -L "${LIVE_PATH}" ]]; then
+    PRECHECK_LIVE_TARGET="$(readlink -f -- "${LIVE_PATH}")"
+    if is_managed_release "${PRECHECK_LIVE_TARGET}" \
+        && [[ -L "${PRECHECK_LIVE_TARGET}/media" ]] \
+        && [[ "$(readlink -f -- "${PRECHECK_LIVE_TARGET}/media" 2>/dev/null || true)" == "${MEDIA_ROOT}" ]]; then
+        verify_media_http
+    fi
 fi
 
 if [[ -e "${PREVIOUS_LINK}" || -L "${PREVIOUS_LINK}" ]]; then

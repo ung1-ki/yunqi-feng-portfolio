@@ -24,7 +24,7 @@ DEPLOYER_PATH="/usr/local/sbin/deploy-yunqi-portfolio"
 DEPLOYER_TEMP="/usr/local/sbin/.deploy-yunqi-portfolio.media-v1.$$"
 DEPLOYER_URL="https://raw.githubusercontent.com/ung1-ki/yunqi-feng-portfolio/main/.github/rainyun/deploy-yunqi-portfolio"
 ORIGINAL_DEPLOYER_SHA="ff919cec05346ffa42a466162c94b6e78825ca145ffa0dffa693ef68f68037c9"
-EXPECTED_DEPLOYER_SHA="b6174d76803a02a855567aff196930a9e12e529f22968c68a8f0461ac4592daf"
+EXPECTED_DEPLOYER_SHA="59adab96c855766f7724318bfa2927686950cdbdd91a93df59d3849754ed08d6"
 RELEASE_BASE_URL="https://github.com/ung1-ki/yunqi-feng-portfolio/releases/download/media-v1"
 TOTAL_BYTES=1111028268
 RESERVE_BYTES=1073741824
@@ -76,15 +76,17 @@ assert_root_directory() {
 }
 
 preflight_tools() {
-    local command_name curl_help sha_help
-    for command_name in awk cat chmod chown cmp cp curl dd df dirname find flock grep id install ln mv nginx readlink rm sha256sum stat sync tail tr; do
+    local command_name curl_help sha_help sync_help
+    for command_name in awk cat chmod chown cmp cp curl date dd df dirname find flock grep id install ln mv nginx readlink rm sha256sum stat sync tail tr; do
         command -v "${command_name}" >/dev/null 2>&1 || fail "Required command is unavailable: ${command_name}" 3
     done
-    curl_help="$(curl --help all 2>/dev/null)"
-    sha_help="$(sha256sum --help 2>/dev/null)"
+    curl_help="$(curl --help all 2>/dev/null)" || fail "Curl cannot list its required options." 3
+    sha_help="$(sha256sum --help 2>/dev/null)" || fail "sha256sum cannot list its required options." 3
+    sync_help="$(sync --help 2>/dev/null)" || fail "sync cannot list its required options." 3
     grep -q -- '--retry-all-errors' <<< "${curl_help}" || fail "Curl is too old for safe retried downloads." 3
     grep -q -- '--strict' <<< "${sha_help}" || fail "sha256sum lacks strict verification support." 3
     grep -q -- '--status' <<< "${sha_help}" || fail "sha256sum lacks status verification support." 3
+    grep -q -- '--file-system' <<< "${sync_help}" || fail "sync lacks file-system flush support." 3
     df --output=avail -B1 "${WWW_ROOT}" >/dev/null 2>&1 || fail "df lacks required byte/output support." 3
 }
 
@@ -251,7 +253,7 @@ ensure_live_media_link() {
 verify_http_range() {
     local relative_path="$1" expected_size="$2" start="$3"
     local header_file="/run/yunqi-media-header.$$" body_file="/run/yunqi-media-body.$$"
-    local http_code content_type downloaded_size
+    local http_code content_type downloaded_size normalized_headers
     read -r http_code content_type downloaded_size <<< "$(curl \
         --fail \
         --silent \
@@ -267,7 +269,8 @@ verify_http_range() {
     [[ "${http_code}" == "206" ]] || fail "HTTP range status is wrong: ${relative_path}" 9
     [[ "${content_type}" == "video/mp4" ]] || fail "HTTP media type is wrong: ${relative_path}" 9
     [[ "${downloaded_size}" == "1" ]] || fail "HTTP range size is wrong: ${relative_path}" 9
-    tr -d '\r' < "${header_file}" | grep -Eqi "^content-range: bytes ${start}-${start}/${expected_size}$" || fail "HTTP Content-Range is wrong: ${relative_path}" 9
+    normalized_headers="$(tr -d '\r' < "${header_file}")"
+    grep -Eqi "^content-range: bytes ${start}-${start}/${expected_size}$" <<< "${normalized_headers}" || fail "HTTP Content-Range is wrong: ${relative_path}" 9
     cmp -s -- "${body_file}" <(dd if="${MEDIA_VERSION_DIR}/${relative_path}" bs=1 skip="${start}" count=1 status=none) || fail "HTTP range data differs from disk: ${relative_path}" 9
     rm -f -- "${header_file}" "${body_file}"
 }
