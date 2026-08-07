@@ -4,6 +4,10 @@
 
 ## 在线访问
 
+https://yunqifeng.cn/
+
+GitHub Pages 镜像：
+
 https://ung1-ki.github.io/yunqi-feng-portfolio/
 
 ## 本地预览
@@ -22,4 +26,4 @@ python range_server.py 8765
 2. 提交并推送到 `main` 分支。
 3. GitHub Pages 会从仓库根目录发布最新版本。
 
-超过 50MB 的正式视频存放在仓库的 `media-v1` Release 中，网页通过 Release 地址按需加载，避免代码仓库过大。
+超过 50MB 的正式视频存放在雨云持久媒体目录，网页通过 `https://yunqifeng.cn/media/v1/` 按需加载。GitHub Release `media-v1` 只保留与雨云当前版本一致的 10 个恢复源，不作为网页运行时视频地址。
