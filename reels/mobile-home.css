@@ -1,0 +1,83 @@
+@media(max-width:767px),(max-width:900px) and (pointer:coarse){
+ .hero > .hero-particle-canvas{opacity:.36!important}
+ .hero:has(#folio details[open]) > .hero-particle-canvas{opacity:.12!important}
+ .hero > .mobile-only-gate {
+  grid-template-columns:minmax(0,1fr);align-items:start;justify-items:center;
+  padding:0 6.15vw;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;
+  background:linear-gradient(167deg,rgba(7,9,10,.21) 0%,rgba(11,9,13,.48) 33%,rgba(5,9,9,.92) 78%,#080c0c 100%)
+ }
+ .hero > .mobile-only-gate::-webkit-scrollbar,#folio .showcase::-webkit-scrollbar{display:none}
+ #folio{
+  --paper:#fbf4ea;--rose:#e7c1b6;--hair:rgba(235,227,212,.19);
+  --display:Georgia,"Times New Roman",serif;
+  --cn:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  width:min(100%,448px);min-width:0;max-width:100%;text-align:left;color:var(--paper);
+  padding:max(4.6svh,env(safe-area-inset-top),24px) 0 max(16px,env(safe-area-inset-bottom));
+  font:400 15px/1.5 var(--cn);-webkit-tap-highlight-color:transparent;
+ }
+ #folio a{display:block;color:inherit;text-decoration:none}
+ #folio button{cursor:pointer;border:none;background:none;color:inherit;font:inherit}
+ #folio :where(a,button,summary):focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
+ #folio img{display:block;object-fit:cover;pointer-events:none;user-select:none}
+ #folio svg{display:block;flex:none;stroke:currentColor;stroke-width:1.15;fill:none}
+ #folio .byline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 clamp(23px,3.65svh,39px)}
+ #folio h1{color:var(--paper);font:400 clamp(42px,12.5vw,59px)/1.06 var(--display);letter-spacing:-.027em;word-spacing:.04em;white-space:nowrap}
+ #folio h1 em{font-weight:normal;font-style:italic;letter-spacing:-.036em}
+ #folio .name{font-size:13px;font-weight:400;letter-spacing:.22em;white-space:nowrap}
+ #folio .showcase{display:flex;width:100%;margin:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;isolation:isolate;user-select:none;-webkit-user-select:none}
+ #folio .slide{-webkit-user-drag:none;scroll-snap-align:start;scroll-snap-stop:always;position:relative;flex:none;width:100%;height:auto;aspect-ratio:1750/1206;isolation:isolate;overflow:hidden;border-radius:4px}
+ #folio .slide img,#folio .slide:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+ #folio .slide:after{content:"";background:linear-gradient(0deg,rgba(19,12,16,.79),rgba(17,12,17,.41) 24%,transparent 54%);z-index:-1}
+ #folio .caption{position:absolute;inset:auto 5.5% 7% 5.5%;color:#fffbf6;text-shadow:0 1px 14px #1c0f1240}
+ #folio .caption small{display:block;font:400 11px/1.4 var(--cn);letter-spacing:.13em;margin-bottom:4px}
+ #folio .caption strong{display:block;font:400 clamp(26px,7.7vw,36px)/1.1 var(--display);letter-spacing:-.02em}
+ #folio .caption svg{position:absolute;right:0;bottom:4px;width:23px;height:23px}
+ #folio .welcome img{object-fit:contain;background:#e2e2e3}
+ #folio .welcome:after{content:none}
+ #folio .welcome .caption{color:#303548;text-shadow:none;inset:auto 4.8% 5.5%;line-height:1}
+ #folio .welcome .caption small{font-size:11px;font-weight:500;margin:0}
+ #folio .welcome .caption strong{display:none}
+ #folio .welcome .caption svg{bottom:-2px;width:21px;height:21px;stroke-width:1.45}
+ #folio .showcase.dragging{scroll-snap-type:none;cursor:grabbing}
+ #folio .showcase.dragging a{cursor:grabbing}
+ #folio .chooser{display:flex;align-items:center;height:clamp(54px,7.6svh,69px);margin:0 -10px clamp(10px,1.9svh,25px) 0}
+ #folio .chooser>span{font:10px/1.2 Arial,sans-serif;letter-spacing:.185em;color:var(--rose)}
+ #folio .progress{display:flex;gap:4px;align-items:center;margin-left:15px;flex:1}
+ #folio .progress b{display:block;height:1px;width:min(5vw,25px);background:#fff3;transition:background .25s}
+ #folio .progress b.on{background:var(--rose)}
+ #folio .chooser button{display:grid;place-items:center;width:45px;height:44px;transition:transform .2s}
+ #folio .chooser button:active{transform:scale(.8)}
+ #folio .chooser button:first-of-type svg{transform:scaleX(-1)}
+ #folio .catalog{border-bottom:1px solid var(--hair)}
+ #folio details{border-top:1px solid var(--hair);scroll-margin:12px}
+ #folio summary{display:flex;gap:clamp(12px,4.6vw,21px);align-items:center;min-height:clamp(61px,8.87svh,80px);cursor:pointer;list-style:none}
+ #folio summary::-webkit-details-marker{display:none}
+ #folio summary span{font:400 clamp(16px,4.35vw,19px)/1.5 var(--cn);letter-spacing:.075em;flex:1;white-space:nowrap}
+ #folio summary img{width:clamp(59px,18vw,84px);height:auto;aspect-ratio:1.85;opacity:.84;border-radius:2px}
+ #folio summary i{position:relative;height:16px;width:16px;flex:none;color:var(--paper);margin-right:2px}
+ #folio summary i:before,#folio summary i:after{content:"";position:absolute;top:50%;left:0;height:1px;width:100%;background:currentColor;transition:transform .3s}
+ #folio details:not([open]) summary i:after{transform:rotate(90deg)}
+ #folio details[open] summary{color:var(--rose)}
+ #folio details[open] summary img{visibility:hidden}
+ #folio .projects{padding-bottom:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 13px}
+ #folio .project img{width:100%;height:auto;aspect-ratio:1.65;object-fit:cover;border-radius:2px}
+ #folio .project span{display:block;padding-top:8px}
+ #folio .project b{display:block;font:400 18px/1.18 var(--display);letter-spacing:-.025em}
+ #folio .project b[lang=zh-CN]{font:500 clamp(12px,3.48vw,16px)/1.5 var(--cn);letter-spacing:0}
+ #folio .project small,#folio .short small{display:block;font-size:11px;text-wrap:pretty;color:#c7c3be;line-height:1.55;margin-top:4px}
+ #folio .project i{display:none}
+ #folio .anim,#folio .short{grid-column:1/-1}
+ #folio .anim{color:var(--rose);font-size:11px;letter-spacing:.15em;margin:8px 0 -12px}
+ #folio .short{display:flex;gap:12px;align-items:center;border-top:1px solid var(--hair);margin-top:-6px;padding-top:11px;min-height:43px}
+ #folio .short small{margin:0}#folio .short i{margin-left:auto;font-style:normal;color:var(--rose)}
+ #folio .contact{display:flex;align-items:center;gap:23px;margin-top:clamp(15px,3.6svh,38px);color:#cec7be;font-size:12px;letter-spacing:.045em}
+ #folio .contact a{display:flex;align-items:center;min-height:44px;gap:4px}
+ #folio .contact svg{width:13px;height:13px}
+ #folio .contact a:last-child{margin-left:auto;font:italic 15px/1.3 var(--display);letter-spacing:0}
+ #folio :is(a,button,summary):hover{color:var(--rose)}
+ @media(max-width:355px){
+ #folio .contact{gap:14px}#folio .contact a:last-child{font-size:13px}
+ #folio .caption strong{font-size:23px}
+ }
+ @media(prefers-reduced-motion:reduce){#folio *{transition:none!important}}
+}

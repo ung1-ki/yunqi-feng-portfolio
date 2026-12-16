@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Love in Tavis · Yunqi Feng</title>
+<link rel="stylesheet" href="films.css?v=3"><link rel="stylesheet" href="cinema.css?v=1">
+<link rel="stylesheet" href="mobile-covers.css?v=1" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
+</head><body class="yf-film yc-standalone"><main>
+<header class="yf-top"><a class="yf-home" href="../index.html">← 作品集首页</a><span class="yf-sign">Yunqi Feng</span></header>
+
+ <article class="yc yc-script" data-start="feature" aria-label="Screenplay & Film">
+  <div class="yc-body">
+   <div class="yc-media">
+<div class="yc-nav" role="group" aria-label="切换影片">
+     <button type="button" data-key="trailer" data-base="tavis-trailer" data-page="a-love-in-tavis.html?cut=trailer" data-label="A Love in Tavis · 先导片" aria-pressed="false">
+      <img alt="" src="tavis-trailer.jpg"><span><b>先导片</b><small>Trailer　00:38</small></span>
+     </button>
+     <button type="button" data-key="feature" data-base="a-love-in-tavis" data-page="a-love-in-tavis.html" data-label="A Love in Tavis · 完整版" aria-pressed="true">
+      <img alt="" src="a-love-in-tavis.jpg"><span><b>完整版</b><small>Full film　10:21</small></span>
+     </button></div>
+    <div class="yc-player">
+     <video controls playsinline preload="none" poster="a-love-in-tavis.jpg" aria-label="A Love in Tavis · 完整版" src="a-love-in-tavis.mp4"></video>
+     <button type="button" class="yc-play" aria-label="播放A Love in Tavis · 完整版" hidden><span><i></i>播放完整版　10:21</span></button>
+    </div>
+    <div class="yc-foot"><span class="yc-playing" aria-live="polite">完整版　/　10:21</span><button type="button" class="yc-audio" hidden>开启声音 ♪</button><a class="yc-direct" target="_blank" rel="noopener" href="a-love-in-tavis.mp4">原片 ↗</a></div>
+
+   </div>
+   <div class="yc-copy" aria-live="polite"><div class="yc-note" data-note="feature">
+    <p class="yc-kind">原创剧本　/　AIGC 谍战悬疑短片</p><h3>A Love in Tavis</h3>
+    <p class="yc-plot">特工 Tiffany 冒充失忆的反叛军首领 Zane 的妻子，试图套出卧底的代号。等他开始记起过去，她已分不清这段婚姻里，究竟是谁在试探谁。</p>
+    <h4>制作手记　 /　 PROCESS</h4><p>这部十页英文剧本的悬念，从一句“我们结婚一年了”开始。Tiffany 得编出两个人的过去，Zane 则要决定相信多少。我用 LibTV 制作影像，把闪回剪进两人的对视和停顿之间，逐次补全这段记忆。</p>
+    <p class="yc-meta">Screenplay & AIGC Film　 /　 LibTV</p><div class="yc-more"><a href="../scripts/A%20Love%20in%20Tavis.pdf" target="_blank" rel="noopener">英文剧本 PDF ↗</a></div>
+  </div></div>
+  </div>
+ </article>
+<footer><span>YUNQI FENG　/　FILMS</span><a data-next href="dream-life.html">Dream Life　↗</a></footer>
+</main><script src="cinema.js?v=1"></script><script>
+if (matchMedia('(max-width: 767px), (max-width: 900px) and (pointer: coarse)').matches) {
+  document.querySelector('.yc-more a').addEventListener('click', () => document.querySelector('.yc-player video').pause());
+}
+</script></body></html>

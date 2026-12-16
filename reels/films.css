@@ -1,0 +1,91 @@
+.yf-feature,.yf-film{--ink:#202e2b;--dim:#526963;--rule:#ccd3cb;--paper:#f7f7f1;color:var(--ink);font:15px/1.8 "Noto Sans SC","Microsoft Yahei",sans-serif;text-align:left}
+.yf-film{background:var(--paper);margin:0}
+.yf-film main{max-width:1460px;width:90%;margin:auto}
+.yf-feature{margin:0 auto 60px;max-width:1400px;padding:clamp(18px,3vw,50px);background:rgba(250,250,246,.92);box-shadow:0 10px 45px #283e3520}
+.yf-feature *,.yf-film *{box-sizing:border-box;margin:0}
+.yf-film a,.yf-feature a{color:inherit;text-decoration:none}
+.yf-mobile{display:inline-block;pointer-events:auto;color:#fff;text-decoration:none;padding:8px 13px;border-bottom:1px solid #fffa}
+.yf-top,.yf-kind,.yf-film footer,.yf-film h4{letter-spacing:.12em;font:600 12px/1.6 Arial,sans-serif;color:var(--dim)}
+.yf-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:24px}
+.yf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,38px)}
+.yf-card{display:block}
+.yf-card figure{position:relative;overflow:hidden;background:#e1e5db;aspect-ratio:16/9}
+.yf-card figure:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#1a282341);z-index:1}
+.yf-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease}
+.yf-card figure:after{content:"▶";position:absolute;left:16px;bottom:14px;width:42px;height:42px;text-align:center;line-height:42px;background:#fffef5ed;color:#263b34;font-size:14px;border-radius:50%;z-index:2}
+.yf-card figure span{position:absolute;right:16px;bottom:16px;color:white;font:600 13px Arial;letter-spacing:.08em;text-shadow:0 1px 5px #000;z-index:2}
+.yf-card:hover img,.yf-card:focus-visible img{transform:scale(1.04)}
+.yf-card .yf-kind{margin-top:19px}
+.yf-card h3{font:normal clamp(24px,2vw,36px)/1.2 Georgia,"Times New Roman",serif;color:var(--ink);margin:6px 0 11px}
+.yf-card p,.yf-notes p{font-size:15px;color:#42544e;line-height:1.86}
+.yf-film header{padding:24px 0}
+.yf-film header a:first-child{font:italic 20px Georgia,serif;letter-spacing:.03em;color:var(--ink)}
+.yf-film h1{font:normal clamp(44px,6vw,93px)/1.06 Georgia,serif;margin:10px 0 26px;letter-spacing:-.045em}
+.yf-stage{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(300px,1fr);gap:4vw}
+.yf-stage video{display:block;width:100%;aspect-ratio:16/9;background:#131a17}
+.yf-notes h2{font:600 clamp(22px,1.8vw,29px)/1.4 "Songti SC",SimSun,serif;margin:0 0 14px}
+.yf-film h4{margin:24px 0 8px}
+.yf-notes small{display:block;margin-top:22px;color:var(--dim);font:italic 17px Georgia,serif}
+.yf-options{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:13px;padding:14px 0}
+.yf-options span{margin-right:auto}
+.yf-options button{background:var(--ink);cursor:pointer;color:white;padding:7px 14px;border:0;border-radius:24px}
+.yf-film nav{margin:64px 0}
+.yf-card[aria-current] figure:after{content:"●";color:#207651}
+.yf-film footer{border-top:1px solid var(--rule);padding:20px 0 38px}
+.yf-stills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:25px 0}
+.yf-stills img{width:100%;align-self:center}
+@media(max-width:940px){.yf-stage{grid-template-columns:1fr}.yf-film main{width:92%}.yf-options{font-size:12px;gap:9px}.yf-film header{padding:16px 0}.yf-film nav{margin:38px 0}.yf-notes{max-width:680px}}
+@media(max-width:680px){.yf-grid,.yf-stills{grid-template-columns:1fr}.yf-top{font-size:10px;letter-spacing:.075em}.yf-film h1{margin:8px 0 18px}.yf-options button{padding:7px 10px}.yf-film header a:first-child{font-size:16px}.yf-options span{max-width:49%}.yf-card h3{font-size:28px}.yf-stills{gap:12px}}
+@media(prefers-reduced-motion:reduce){.yf-card img{transition:none}}
+/* Use the modeling section's own sky, serif titles and dark film treatment. */
+#modeling.modeling-section::before{background:linear-gradient(175deg,#090d1b7d,#121320ba 38%,#080e1bbc)}
+.yf-feature,.yf-film{--paper:#10131b;--ink:#fffdf6;--dim:#e2ded6;--rule:#fff5e24d}
+.yf-feature{padding:0 0 38px;border-bottom:1px solid var(--rule);background:none;box-shadow:none}
+.yf-film{min-height:100vh;background:#10131b;isolation:isolate}
+.yf-film:before{content:"";position:fixed;z-index:-1;inset:0;background:linear-gradient(150deg,#0a101bc7,#0d101ced 85%),url(../images/3.jpg) center/cover no-repeat}
+.yf-card h3,.yf-film h1,.yf-film header a:first-child{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.005em;text-shadow:0 2px 10px #06071888}
+.yf-film h1{line-height:1.1;font-size:clamp(40px,5.1vw,83px);overflow-wrap:break-word}
+.yf-card p,.yf-notes p{color:#f8f7f2;font-weight:300;text-shadow:0 1px 4px #000b}
+.yf-card p{font-size:14px}
+.yf-card figure,.yf-stage video{box-shadow:0 9px 35px #03030c40}
+.yf-card figure{background:#171a26}
+.yf-top,.yf-kind,.yf-film h4,.yf-film footer{font-family:"Courier New",monospace;letter-spacing:.09em;color:#f3e5cf}
+.yf-card[aria-current] figure{outline:1px solid #f4ddbb;outline-offset:4px}
+.yf-vertical{grid-template-columns:minmax(260px,410px) minmax(300px,440px);align-items:center;justify-content:center}
+.yf-vertical video{aspect-ratio:9/16;max-height:68vh;object-fit:contain;background:#0a0e15cc}
+.yf-film footer{margin-top:34px}
+@media(max-width:940px){.yf-vertical{grid-template-columns:1fr}.yf-vertical video{max-height:58svh}.yf-film h1{font-size:clamp(33px,7.9vw,58px)}}
+@media(max-width:767px),(max-width:900px) and (pointer:coarse){
+.hero > .mobile-only-gate{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;place-items:safe center;padding:32px 6vw max(32px,env(safe-area-inset-bottom));background:linear-gradient(160deg,#03060726,#04070893 64%,#030807c9)}
+.hero .mobile-only-gate-content{gap:0;text-align:left;font:14px/1.5 "Noto Sans SC",sans-serif;color:#fff;text-shadow:0 1px 8px #030804}
+.mobile-only-gate-content h1{font:normal clamp(41px,11vw,58px)/1.2 "Playfair Display",Georgia,serif;letter-spacing:.01em;color:white}
+.mobile-only-gate-content p{font:12px/1.6 "Courier New",monospace;letter-spacing:.14em;margin:7px 0 24px}
+.mobile-only-gate-content nav,.mobile-only-gate-content details{position:static;display:block;width:100%;background:#080e0e63;backdrop-filter:blur(7px);padding:0 16px}
+.mobile-only-gate-content a{text-decoration:none;color:white}
+.yf-mitem{display:flex;gap:14px;align-items:center;border-top:1px solid #ffffff42;padding:14px 0;font:normal clamp(17px,4.9vw,23px) Georgia,serif}
+.yf-mitem small{display:block;font:11px sans-serif;color:#f2e4d0;margin-top:5px;letter-spacing:.11em}
+.yf-mitem i{margin-left:auto;font:16px sans-serif}
+.yf-mitem img{object-fit:cover}
+.mobile-only-gate-content summary{cursor:pointer;border-top:1px solid #fff4;padding:15px 0;font:12px "Courier New",monospace;letter-spacing:.03em}
+.mobile-only-gate-content .yf-mlink{display:block;padding:10px;color:#f2e4d0;font-size:14px}
+.mobile-only-gate-content .mobile-only-gate-email{margin-top:25px}
+}
+.yf-options button{color:#101521;background:#f7efdf;font-size:13px;font-weight:600;white-space:nowrap}
+.yf-options button:focus-visible,.yf-film a:focus-visible{outline:2px solid #d2a66c;outline-offset:4px}
+@media(max-width:680px){.yf-options{font-size:11px;gap:7px}.yf-options span{max-width:none;flex:1}.yf-options button{font-size:12px;padding:7px 10px}.yf-notes p{font-size:15px;line-height:1.75}}
+@media(min-width:768px) and (max-width:1100px){.modeling-content-layout-game{flex-wrap:wrap}.modeling-images-game,.modeling-image,.modeling-images{min-width:0;max-width:100%}.modeling-images img,.modeling-images-game img,.modeling-content-layout-game video{max-width:100%}}
+.yf-social{display:flex;justify-content:center;gap:40px;margin:22px auto 0;font-size:14px}.mobile-only-gate-content .mobile-only-gate-email{margin-top:12px}
+
+/* Explicit navigation even inside the mobile preview. */
+.yf-film .yf-top .yf-home:first-child,.yf-film .yf-top .yf-cv {
+  color:#fff;font:500 14px/1.35 "Noto Sans SC",sans-serif;letter-spacing:.04em;
+  display:inline-flex;min-height:44px;align-items:center;white-space:nowrap
+}
+.yf-film .yf-top .yf-home:hover,.yf-film .yf-top .yf-cv:hover{color:#f4deba}
+.yf-film .yf-top .yf-sign{font:italic 21px Georgia,serif;letter-spacing:.01em}
+.yf-film header.yf-top{padding:12px 0}
+@media(max-width:600px){
+ .yf-film header.yf-top{padding:5px 0;margin-bottom:22px}
+ .yf-film .yf-top .yf-sign:not(:last-child){display:none}
+ .yf-film .yf-top .yf-cv{color:#f4dfbf;font-size:13px}
+}
