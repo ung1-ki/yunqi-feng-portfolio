@@ -1,0 +1,102 @@
+/* CC Voice · six static iOS screens, three columns at every width. */
+.ccv-page{--paper:#f7f7f1;--ink:#21352f;--dim:#596963;--line:#cfd7ce;--tone:#a54b30;--accent:#c3613d;background:var(--paper);color:var(--ink);margin:0;font:15px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}
+.ccv-page *,.ccv-board,.ccv-board *{box-sizing:border-box}
+.ccv-header{width:min(89%,1420px);display:flex;justify-content:space-between;align-items:center;margin:0 auto;border-bottom:1px solid var(--line);height:72px;font:italic 20px/1.4 Georgia,serif}
+.ccv-header a{color:inherit;text-decoration:none;font:14px "Microsoft YaHei",sans-serif;letter-spacing:.04em}
+.ccv-header a:hover{color:var(--tone)}
+.ccv-page .ccv-showcase{width:min(85%,1130px);min-height:calc(100svh - 72px);margin:0 auto;display:grid;grid-template-columns:minmax(280px,.85fr) 1.25fr;align-items:center;gap:clamp(32px,5vw,90px);padding:21px 0 25px}
+.ccv-intro>small{letter-spacing:.16em;color:var(--tone);font:600 12px/1.55 Arial,sans-serif}
+.ccv-intro h1{font:400 clamp(64px,6.6vw,102px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.066em;white-space:nowrap;margin:16px 0 32px -4px}
+.ccv-intro h1 i{font-weight:400}
+.ccv-intro h1 span{color:var(--accent)}
+.ccv-intro h2{font-size:clamp(20px,1.7vw,25px);font-weight:500;letter-spacing:.03em;margin:0 0 12px}
+.ccv-intro p{font-size:15px;line-height:2.02;max-width:26em;color:var(--dim);margin:0}
+.ccv-intro .ccv-byline{font-size:12px;letter-spacing:.06em;border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
+.ccv-page .ccv-mobile-name{display:none}
+.ccv-board{width:100%;min-width:0;max-width:clamp(425px,calc(70svh - 89px),700px);margin:auto}
+.ccv-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4svh,30px) 4.5%;align-items:start;user-select:none}
+.ccv-gallery .ccv-phone{--ccv-base:#f9f7f2;--ccv-text:#393432;--ccv-cloud:#fcfbfa;--ccv-plan:#fffdf9;--ccv-top:var(--ccv-base);color:#181819;width:100%;min-width:0;margin:0;padding:2.65%;border-radius:15% / 6.8%;background:#121214;box-shadow:0 0 0 1px #74736f,0 0 0 1.7px #393937,0 3px 5px #2119121a,0 10px 20px -6px #21191228;line-height:0}
+.ccv-phone[data-mode=night]{--ccv-base:#181819;--ccv-text:#eee9df;--ccv-cloud:#1c1c1c;--ccv-plan:#262628;color:#f8f7f3}
+.ccv-phone[data-mode=day][data-screen=home]{--ccv-top:#fbf7ee}
+.ccv-phone[data-mode=night][data-screen=home]{--ccv-top:#191d31}
+.ccv-phone[data-mode=day][data-screen=chat]{--ccv-base:#f8f7f3}
+.ccv-phone[data-mode=night][data-screen=chat]{--ccv-base:#141414}
+.ccv-screen{overflow:hidden;border-radius:13.2% / 5.8%;background:var(--ccv-base)}
+.ccv-screen .ccv-status{display:block;width:100%;height:auto;background:var(--ccv-top)}
+.ccv-bar{display:grid;place-items:center;width:100%;aspect-ratio:390/16}
+.ccv-bar:after{content:"";background:currentColor;opacity:.9;width:34%;aspect-ratio:26/1;border-radius:100px}
+.ccv-gallery .ccv-frame{isolation:isolate;container-type:inline-size;aspect-ratio:390/844;width:100%;margin:0;position:relative;overflow:hidden;text-align:left;white-space:nowrap}
+.ccv-frame img{display:block;-webkit-user-drag:none;max-width:none;object-fit:cover}
+.ccv-frame .ccv-original{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0;pointer-events:none}
+.ccv-frame .ccv-layer{position:absolute;margin:0;line-height:normal}
+.ccv-frame img.ccv-layer{pointer-events:none}
+.ccv-frame .ccv-avatar{border-radius:50%;overflow:hidden}
+.ccv-frame img.ccv-avatar{box-shadow:0 2px 5px #45301f12}
+.ccv-frame .ccv-list{background:var(--ccv-base)}
+.ccv-gallery .ccv-frame .ccv-check{display:flex;align-items:center;justify-content:flex-start;font-size:3.05cqw;letter-spacing:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.1;gap:1.9cqw;color:var(--ccv-text);border-radius:0}
+.ccv-gallery .ccv-frame[data-page=us] .ccv-check{background:var(--ccv-plan);font-size:3.8cqw;padding-left:1.8cqw}
+.ccv-gallery .ccv-frame .ccv-check i{display:grid;place-content:center;border-radius:50%;font:600 2.7cqw/1 system-ui;border:1px solid #93867793;width:3.5cqw;height:3.5cqw;text-decoration:none}
+.ccv-gallery .ccv-frame[data-page=us] .ccv-check i{width:4.3cqw;height:4.3cqw}
+.ccv-frame .ccv-fold{overflow:hidden;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 72%,77% 72%,57% 72%,51% 57%,0 57%);mask-image:linear-gradient(#000 56%,transparent 85%)}
+.ccv-frame .ccv-print{border:1.04cqw solid #fffaf3;border-radius:1.4cqw;box-shadow:0 0 3px #31261826}
+.ccv-frame .ccv-first{transform:rotate(-11deg)}
+.ccv-frame .ccv-second{transform:rotate(8deg)}
+.ccv-frame .ccv-message{border-radius:2.5cqw 4cqw 4cqw;box-shadow:0 2px 4px #1d0d050d}
+.ccv-frame .ccv-stamp{font:500 2.7cqw/6cqw Arial,sans-serif;letter-spacing:0;color:var(--ccv-text)}
+.ccv-frame .ccv-stamp i{font:italic 3.8cqw Georgia,serif;margin-right:.8cqw}
+.ccv-frame .ccv-reply{display:flex;align-items:center;justify-content:center;border-radius:4.8cqw;background:var(--ccv-cloud);color:var(--ccv-text);font:3.53cqw/1.2 "Songti SC","SimSun",serif;letter-spacing:0}
+
+@media(min-width:761px) and (max-width:1050px){
+ .ccv-page .ccv-showcase{gap:3.5vw;width:92%;grid-template-columns:32% 1fr}
+ .ccv-intro h1{font-size:6.35vw}.ccv-intro p{font-size:14px}.ccv-intro h2{font-size:19px}
+}
+@media(min-width:761px) and (max-height:790px){
+ .ccv-page .ccv-header{height:56px}
+ .ccv-page .ccv-showcase{min-height:calc(100svh - 56px)}
+}
+@media(max-width:760px){
+ .ccv-header{height:52px;width:91%;font-size:16px}
+ .ccv-header .ccv-mobile-name{display:inline;font:italic 22px Georgia,serif;letter-spacing:-.05em}
+ .ccv-header .ccv-sign{display:none}
+ .ccv-page .ccv-showcase{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:26px;width:min(92%,510px);min-height:0;padding:24px 0 32px}
+ .ccv-page .ccv-board{max-width:none}
+ .ccv-gallery{gap:4vw 3.6%}
+ .ccv-intro{padding:20px 0 0;border-top:1px solid var(--line);width:100%}
+ .ccv-intro h1{display:none}
+ .ccv-intro h2{margin:7px 0}
+ .ccv-intro p{font-size:14px;max-width:none}
+ .ccv-intro .ccv-byline{margin-top:14px;padding-top:12px}
+}
+#folio .ccv-entry .ccv-thumb{position:relative;isolation:isolate;display:block;aspect-ratio:1.65;overflow:hidden;border-radius:2px}
+#folio .ccv-entry .ccv-thumb img{width:100%;height:auto;aspect-ratio:auto;position:absolute;top:0;left:0;margin:0;border-radius:0;transform:translateY(-8.88626%)}
+#folio .ccv-entry .ccv-thumb img+img{width:16.667%;top:7.83%;left:25.26%;border-radius:50%;transform:none}
+#folio .ccv-entry .ccv-thumb img+img+img{left:57.25%}
+
+/* Personal project entry and case study */
+#folio .catalog .ccv-entry{display:flex;align-items:center;gap:clamp(12px,4.6vw,21px);border-top:1px solid var(--hair);min-height:clamp(61px,8.87svh,80px);text-decoration:none}
+#folio .ccv-entry>span:first-child{font:400 clamp(16px,4.35vw,19px)/1.5 var(--cn);letter-spacing:.075em;flex:1;white-space:nowrap}
+#folio .ccv-entry .ccv-thumb{width:clamp(59px,18vw,84px);flex:none;aspect-ratio:1.85;opacity:.94}
+#folio .ccv-entry i{width:16px;margin-right:2px;font:400 21px/1 Georgia,serif}
+.ccv-intro .ccv-role{color:var(--ink)}
+.ccv-page .ccv-story{width:min(85%,1130px);margin:0 auto;padding:22px 0 54px}
+.ccv-page .ccv-chapter{display:grid;grid-template-columns:1fr 1.9fr;gap:6%;padding:clamp(34px,4.3vw,66px) 0;border-top:1px solid var(--line)}
+.ccv-chapter header small{font:600 12px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.12em;color:var(--tone)}
+.ccv-chapter header h2{font:500 clamp(21px,2vw,28px)/1.5 "Songti SC","SimSun",serif;margin:11px 0 0;text-wrap:balance}
+.ccv-chapter .ccv-topics{display:grid;gap:24px}
+.ccv-chapter h3{font-weight:600;font-size:16px;margin:0 0 4px}
+.ccv-chapter p{color:var(--dim);font-size:15px;line-height:1.95;margin:0;text-wrap:pretty}
+@media(min-width:761px) and (max-width:1050px){.ccv-page .ccv-story{width:92%}}
+@media(max-width:760px){
+ .ccv-page .ccv-story{width:min(92%,510px);padding:0 0 18px}
+ .ccv-page .ccv-chapter{display:block;padding:26px 0}
+ .ccv-chapter header h2{margin:4px 0 18px}
+ .ccv-chapter .ccv-topics{gap:16px}
+ .ccv-chapter h3{font-size:15px}
+ .ccv-chapter p{font-size:14px}
+}
+@media(min-width:768px) and (max-height:780px){
+ .hero .hero-navigation .hero-nav-item{padding-block:clamp(6px,1.3vh,11px)}
+ .hero .hero-navigation{margin-bottom:1.25rem}
+}
+
+@media(min-width:950px){.ccv-chapter header{position:sticky;top:52px;align-self:start}}

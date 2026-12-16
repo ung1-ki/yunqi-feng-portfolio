@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // 导航链接点击事件
-    document.querySelectorAll('.hero-nav-item').forEach(link => {
+    document.querySelectorAll('.hero-nav-item[href^="#"]').forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
             const targetId = this.getAttribute('href').substring(1);
