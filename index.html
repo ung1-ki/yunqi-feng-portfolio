@@ -16,6 +16,14 @@
 <link rel="stylesheet" href="./reels/cinema.css?v=2">
 <link rel="stylesheet" href="./reels/exhibit-photos.css?v=3">
 <link rel="stylesheet" href="./reels/mobile-home.css?v=1" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
+    <script>
+    // A versioned visit also refreshes the homepage saved by older in-app browsers.
+    if (location.origin === 'https://yunqifeng.cn' && new URLSearchParams(location.search).has('v') && window.fetch) {
+        fetch('/', {cache: 'reload', mode: 'same-origin', priority: 'low'})
+            .then(response => response.arrayBuffer())
+            .catch(() => {});
+    }
+    </script>
 </head>
 <body>
 
