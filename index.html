@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./reels/films.css?v=3">
 <link rel="stylesheet" href="./reels/sections.css?v=1216w2">
-<link rel="stylesheet" href="./reels/weibo-mobile.css?v=1216w2" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
+<link rel="stylesheet" href="./reels/weibo-mobile.css?v=1216w3" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
 <link rel="stylesheet" href="./reels/cinema.css?v=2">
 <link rel="stylesheet" href="./reels/exhibit-photos.css?v=3">
 <link rel="stylesheet" href="./reels/mobile-home.css?v=1" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
@@ -428,6 +428,8 @@
             }
 
             function preloadProjectsInBackground() {
+                // Give the selected mobile case study priority over desktop assets.
+                if (document.querySelector('#weibo-page.active .wb-mobile[data-ready]:not([hidden])')) return;
                 if (backgroundPreloadStarted) {
                     return;
                 }
@@ -1741,7 +1743,7 @@ The animation's warm tone and playful visual design are intended to make this me
 
     <script src="./reels/mobile-home.js?v=1"></script>
     <script src="./reels/sections.js?v=4"></script>
-    <script src="./reels/weibo-mobile.js?v=1216w2"></script>
+    <script src="./reels/weibo-mobile.js?v=1216w3"></script>
     <script src="./reels/cinema.js?v=3"></script>
     <script src="./reels/exhibit-photos.js?v=3"></script>
     <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
