@@ -1,0 +1,123 @@
+/* The narrow view shares the original case study, posters and films. */
+#weibo .wb-mobile[data-ready] + .weibo-page-shell{display:none}
+#weibo-page.active{height:100dvh;overscroll-behavior:contain;background:#faf8f5;scrollbar-width:none}
+#weibo-page.active::-webkit-scrollbar,.wb-mobile ::-webkit-scrollbar{display:none}
+#content-area:has(#weibo-page.active) #back-to-home{
+  left:max(12px,calc((100vw - 540px)/2 + 10px));top:calc(max(8px,env(safe-area-inset-top)) + 4px);
+  padding:10px 8px;min-height:44px;border:0;border-radius:0;box-shadow:none;
+  font:500 13px/24px "PingFang SC","Microsoft Yahei",sans-serif;color:#302e2d;
+  background:none;letter-spacing:.025em;transform:none;
+}
+.wb-mobile{
+  --paper:#faf8f5;--ink:#211f20;--dim:#766f6b;--accent:#bd372a;--line:#ded9d3;
+  --gutter:clamp(18px,5.5vw,30px);--edge:max(var(--gutter),calc((100vw - 540px)/2 + var(--gutter)));
+  --safe-top:max(8px,env(safe-area-inset-top));--safe-bottom:max(12px,env(safe-area-inset-bottom));
+  --cn:"PingFang SC","Microsoft Yahei","Noto Sans SC",sans-serif;
+  background:radial-gradient(ellipse 68% 38% at 50% 46%,#f0dfdc,transparent),var(--paper);
+  color:var(--ink);cursor:auto;text-align:left;font:400 14px/1.5 var(--cn);
+  min-height:100dvh;display:flex;flex-direction:column;
+  padding:var(--safe-top) 0 var(--safe-bottom);-webkit-tap-highlight-color:transparent;
+}
+.wb-mobile[hidden],.wb-mobile [hidden]{display:none!important}
+.wb-mobile button{appearance:none;border:0;border-radius:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}
+.wb-mobile svg{display:block;width:21px;height:21px;flex:none}
+.wb-mobile button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wb-mobile button:active{opacity:.7}
+.wb-head,.wb-title,.wb-controls,.wb-topics,#wb-films{margin-inline:var(--edge)}
+.wb-head,.wb-head span,.wb-title,.wb-switch,.wb-controls,.wb-index,.wb-topics,.wb-more,
+.wb-reader footer,.wb-list header{display:flex;align-items:center;justify-content:space-between}
+.wb-head{height:52px;flex:none;justify-content:flex-end}
+.wb-head span{gap:6px;font-size:15px;font-weight:650;letter-spacing:.045em}
+.wb-head img{width:29px;height:auto}
+.wb-title{padding-top:clamp(4px,2.1dvh,24px);align-items:baseline}
+.wb-title h2{
+  font:600 clamp(27px,8.2vw,38px)/1.2 "Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  letter-spacing:.04em;margin:0;color:var(--ink);
+}
+.wb-switch{gap:clamp(12px,4.3vw,24px)}
+.wb-switch button{height:44px;font-weight:500;position:relative;color:var(--dim);font-size:15px}
+.wb-switch button[aria-pressed=true]{color:var(--ink);font-weight:650}
+.wb-switch button[aria-pressed=true]::after{content:"";background:var(--accent);height:2px;position:absolute;left:0;bottom:1px;width:2em}
+.wb-switch sup{font:500 10px/1 Arial;letter-spacing:.02em;vertical-align:top;position:relative;top:3px;margin-left:4px}
+.wb-switch button[aria-pressed=true] sup{color:var(--accent)}
+.wb-posters{
+  --art:min(75vw, max(35.8dvh,174px),384px);
+  --gap:clamp(12px,4vw,25px);
+  display:flex;flex:1;flex-direction:column;justify-content:space-evenly;min-height:0;
+}
+.wb-reel{
+  display:flex;align-items:center;overflow:auto hidden;gap:var(--gap);
+  padding:clamp(18px,3.1dvh,42px) calc((100% - var(--art))/2) clamp(20px,3.4dvh,44px);
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;user-select:none;
+  -webkit-user-select:none;touch-action:pan-x pan-y pinch-zoom;cursor:grab;
+}
+.wb-reel.dragging{scroll-snap-type:none;cursor:grabbing}
+.wb-reel button{
+  flex:0 0 var(--art);width:var(--art);height:calc(var(--art)*1.335);
+  scroll-snap-align:center;scroll-snap-stop:always;position:relative;cursor:inherit;
+  display:flex;justify-content:center;align-items:center;
+  transform:scale(.91);opacity:.56;transition:opacity .28s,transform .38s cubic-bezier(.21,.73,.18,1)
+}
+.wb-reel button.current{transform:none;opacity:1;cursor:zoom-in}
+.wb-reel img{
+  display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:5px;
+  box-shadow:0 10px 23px -10px #351e1c42,0 1px 3px #351e1c0d;pointer-events:none
+}
+.wb-controls{padding:0 0 clamp(8px,1.6dvh,20px);gap:6vw;justify-content:center}
+.wb-controls button,.wb-reader button,.wb-list button{display:grid;place-items:center;width:44px;height:44px;flex:none}
+.wb-controls button:first-child svg,.wb-reader footer button:first-child svg{transform:rotate(180deg)}
+.wb-index{gap:11px;color:var(--dim);font:400 13px/1 Arial;font-variant-numeric:tabular-nums;letter-spacing:.065em}
+.wb-index b{color:var(--ink);font-weight:600}
+.wb-index span{width:min(23vw,115px);height:2px;background:var(--line)}
+.wb-index span::before{content:"";display:block;height:100%;width:max(5px,var(--done));background:var(--accent)}
+.wb-mobile .wb-topics{
+  border-top:1px solid var(--line);text-align:left;padding:clamp(14px,2.5dvh,28px) 0 clamp(5px,1.3dvh,16px);
+  gap:4px;position:relative
+}
+.wb-subject strong,.wb-list strong{display:block;font-size:clamp(15px,4.6vw,19px);line-height:1.5;letter-spacing:.02em;font-weight:600}
+.wb-subject>span,.wb-list li>span:not(:empty){display:flex;flex-wrap:wrap;gap:4px 12px;font-size:clamp(11px,3.2vw,14px);color:var(--dim);margin-top:6px}
+.wb-rank{color:var(--accent);font-weight:500}
+.wb-more{white-space:nowrap;gap:2px;font-size:12px;align-self:flex-start;margin-top:4px;color:#544f4c}
+.wb-more svg{height:14px;width:14px}
+#wb-films{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.8dvh,28px);padding-block:clamp(15px,3dvh,35px)}
+#wb-films video{width:100%;height:auto;aspect-ratio:16/9;background:#171617;object-fit:contain;display:block;border-radius:7px}
+.wb-clips button{display:flex;width:100%;gap:13px;align-items:center;text-align:left;padding:clamp(8px,1.5dvh,17px) 0;font-size:clamp(13px,3.6vw,16px)}
+.wb-clips button+button{border-top:1px solid var(--line)}
+.wb-clips img{width:24%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+.wb-clips button[aria-pressed=true]{color:var(--accent);font-weight:600}
+.wb-clips button[aria-pressed=true] svg{fill:currentColor}
+.wb-clips svg{margin-left:auto;width:18px;height:18px}
+.wb-mobile dialog{position:fixed;border:none;max-width:none;max-height:none;overscroll-behavior:contain}
+.wb-mobile dialog::backdrop{background:#15101477;backdrop-filter:blur(7px)}
+.wb-list{width:min(100%,540px);height:82dvh;inset:auto 0 0;margin:0 auto;padding:0 var(--gutter) var(--safe-bottom);background:var(--paper);color:inherit;border-radius:19px 19px 0 0;overflow-y:auto}
+.wb-list header{position:sticky;top:0;background:inherit;padding:10px 0;z-index:2}
+.wb-list h3{font-size:20px;color:inherit;margin:0}
+.wb-list ol{list-style:none;margin:0}
+.wb-list li{border-top:1px solid var(--line);padding-block:14px}
+.wb-list strong{font-size:16px}
+.wb-reader[open]{
+  width:100%;height:100dvh;inset:0;background:#121113;color:white;display:grid;
+  grid-template-rows:44px minmax(0,1fr) 48px;padding:var(--safe-top) 0 var(--safe-bottom)
+}
+.wb-reader>.wb-close{justify-self:end;margin-right:10px}
+.wb-reader>div{overflow:auto;overscroll-behavior:contain;display:flex;align-items:stretch}
+.wb-reader img{display:block;margin:auto;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.wb-reader.zoomed img{height:auto;max-width:none;width:155%;flex:none;cursor:zoom-out}
+.wb-reader footer{justify-content:center;gap:30px;font:14px Arial}
+@media(max-height:655px){
+  .wb-title{padding-top:0}
+  .wb-head{height:46px}
+  .wb-title h2{font-size:26px}
+  .wb-reel{padding-block:13px 16px}
+  .wb-controls{padding-bottom:5px}
+  .wb-mobile .wb-topics{padding-block:10px 2px}
+  .wb-posters{--art:min(74vw,max(39dvh,180px))}
+  .wb-subject>span{gap:2px 7px}
+}
+@media(max-height:500px){
+  .wb-head{height:48px}
+  #content-area:has(#weibo-page.active) #back-to-home{background:var(--paper,#faf8f5);border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wb-reel button{transition:none}
+}

@@ -1,9 +1,19 @@
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function initPath() {
     const gallery = document.querySelector('[data-weibo-path-gallery]');
     const page = document.getElementById('weibo-page');
     const contentArea = document.getElementById('content-area');
 
     if (!gallery || !page) {
+        return;
+    }
+
+    const compact = window.matchMedia('(max-width: 767px), (max-width: 900px) and (pointer: coarse)');
+    if (compact.matches && page.querySelector('.wb-mobile[data-ready]')) {
+        compact.addEventListener('change', function startDesktop() {
+            if (compact.matches) return;
+            compact.removeEventListener('change', startDesktop);
+            initPath();
+        });
         return;
     }
 
@@ -76,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }).then(resolve);
             };
 
-            if (image.complete && image.naturalWidth) {
+            if (image.complete) {
                 finish();
                 return;
             }
@@ -352,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function shouldAnimate() {
-        return page.classList.contains('active') && !document.hidden && !reducedMotion.matches;
+        return !(compact.matches && page.querySelector('.wb-mobile[data-ready]')) && page.classList.contains('active') && !document.hidden && !reducedMotion.matches;
     }
 
     function flushDragProgress() {
@@ -623,6 +633,7 @@ document.addEventListener('DOMContentLoaded', function () {
         startAnimation();
     });
 
+    compact.addEventListener('change', startAnimation);
     applyResponsivePath();
     startAnimation();
 });

@@ -12,7 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./reels/films.css?v=3">
-<link rel="stylesheet" href="./reels/sections.css?v=3">
+<link rel="stylesheet" href="./reels/sections.css?v=1216w2">
+<link rel="stylesheet" href="./reels/weibo-mobile.css?v=1216w2" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
 <link rel="stylesheet" href="./reels/cinema.css?v=2">
 <link rel="stylesheet" href="./reels/exhibit-photos.css?v=3">
 <link rel="stylesheet" href="./reels/mobile-home.css?v=1" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
@@ -28,6 +29,10 @@
 <body>
 
     <div class="project-loading-overlay" data-project-loading aria-live="polite" aria-hidden="true">
+        <button type="button" class="load-home" data-load-home>
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+            返回首页
+        </button>
         <div class="project-loading-panel">
             <p class="project-loading-label" data-project-loading-label>PORTFOLIO</p>
             <div class="project-loading-copy">
@@ -44,6 +49,9 @@
         (function () {
             var queuedTarget = '';
             var activeProjectLoad = '';
+            var navigationId = 0;
+            var homeTrigger = null;
+            var cancelButton = document.querySelector('[data-load-home]');
             var projectReady = Object.create(null);
             var projectPromises = Object.create(null);
             var projectProgress = Object.create(null);
@@ -143,6 +151,9 @@
                 setLoadingProgress(0);
                 overlay.classList.add('is-active');
                 overlay.setAttribute('aria-hidden', 'false');
+                var hero = document.querySelector('.hero');
+                if (hero) hero.inert = true;
+                cancelButton.focus({preventScroll: true});
             }
 
             function hideLoading() {
@@ -150,6 +161,9 @@
                 if (!overlay) {
                     return;
                 }
+                var hero = document.querySelector('.hero');
+                if (hero) hero.inert = false;
+                if (document.activeElement === cancelButton) cancelButton.blur();
                 overlay.classList.remove('is-active');
                 overlay.setAttribute('aria-hidden', 'true');
             }
@@ -487,25 +501,60 @@
                 queuedTarget = '';
             }
 
-            function openProjectWhenReady(targetId) {
-                if (activeProjectLoad) {
-                    return;
+            function leaveLoading() {
+                if (!activeProjectLoad) return;
+                // Cancel this navigation, not the shared asset cache. A late completion
+                // must not reopen a project or interfere with a subsequent selection.
+                navigationId++;
+                delete projectProgressReporters[activeProjectLoad];
+                queuedTarget = activeProjectLoad = '';
+                hideLoading();
+                var back = document.getElementById('back-to-home');
+                var content = document.getElementById('content-area');
+                if (back && (content.classList.contains('active') || new URLSearchParams(location.search).has('section'))) {
+                    back.click();
                 }
+                if (homeTrigger) homeTrigger.focus({preventScroll:true});
+                homeTrigger = null;
+            }
 
-                activeProjectLoad = targetId;
-                queuedTarget = targetId;
+            cancelButton.addEventListener('click', leaveLoading);
+            document.addEventListener('keydown', function (event) {
+                if (!activeProjectLoad) return;
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    leaveLoading();
+                } else if (event.key === 'Tab') {
+                    event.preventDefault();
+                    cancelButton.focus();
+                }
+            }, true);
+
+            function openProjectWhenReady(targetId, trigger) {
+                if (activeProjectLoad) return;
+                var id = ++navigationId;
+                homeTrigger = trigger;
+                activeProjectLoad = queuedTarget = targetId;
                 showLoading(targetId);
 
-                prepareProject(targetId, setLoadingProgress).then(function () {
-                    if (queuedTarget === targetId) {
-                        openQueuedProject();
+                prepareProject(targetId, function (progress) {
+                    if (id === navigationId) setLoadingProgress(progress);
+                }).then(function () {
+                    if (id !== navigationId || queuedTarget !== targetId) return;
+                    delete projectProgressReporters[targetId];
+                    openQueuedProject();
+                    window.requestAnimationFrame(function () {
                         window.requestAnimationFrame(function () {
-                            window.requestAnimationFrame(function () {
-                                hideLoading();
-                                activeProjectLoad = '';
-                            });
+                            if (id !== navigationId) return;
+                            activeProjectLoad = '';
+                            homeTrigger = null;
+                            hideLoading();
+                            document.getElementById('back-to-home').focus({preventScroll:true});
                         });
-                    }
+                    });
+                }).catch(function () {
+                    if (id === navigationId) leaveLoading();
                 });
             }
 
@@ -524,7 +573,7 @@
                 if (!projectReady[targetId]) {
                     event.preventDefault();
                     event.stopImmediatePropagation();
-                    openProjectWhenReady(targetId);
+                    openProjectWhenReady(targetId, link);
                 }
             }, true);
 
@@ -1221,6 +1270,7 @@ The animation's warm tone and playful visual design are intended to make this me
         <!-- 新浪微博项目页面 -->
         <div id="weibo-page" class="project-page">
             <section id="weibo" class="section weibo-section">
+                <div class="wb-mobile" hidden></div>
                 <div class="weibo-page-shell">
                     <img class="weibo-corner-logo" src="./images/weibo-ai-transparent.png" alt="新浪微博标志" width="860" height="732" decoding="async">
                     <div class="weibo-path-stage" data-weibo-path-gallery aria-label="新浪微博项目图片预览">
@@ -1691,6 +1741,7 @@ The animation's warm tone and playful visual design are intended to make this me
 
     <script src="./reels/mobile-home.js?v=1"></script>
     <script src="./reels/sections.js?v=4"></script>
+    <script src="./reels/weibo-mobile.js?v=1216w2"></script>
     <script src="./reels/cinema.js?v=3"></script>
     <script src="./reels/exhibit-photos.js?v=3"></script>
     <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
@@ -1700,7 +1751,7 @@ The animation's warm tone and playful visual design are intended to make this me
     <script src="particle-background.js?v=20260806-activeclock3"></script>
     <script src="rain-effect.js?v=20260806-liquidlifecycle1"></script>
     <script src="atmosphere-background.js?v=20260804-novertical1"></script>
-    <script src="weibo-path-gallery.js?v=20260806-project-preload3"></script>
+    <script src="weibo-path-gallery.js?v=1216w2"></script>
     <script src="australian-fan-gallery.js?v=20260805-seeklock1"></script>
     <script src="sf-water-ripple.js?v=20260806-sfwater21"></script>
     <script src="script.js?v=20260805-aboutreturn1"></script>

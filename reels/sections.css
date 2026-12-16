@@ -130,3 +130,14 @@ body.yf-work>#content-area.active,body>#content-area.active{display:block!import
   #joyy .joyy-page-shell{min-height:530px}
   #joyy .joyy-viewer[open]{grid-template-rows:40px minmax(0,1fr) 44px;gap:4px}
 }
+
+/* A quiet way back, only while a project covers the homepage. */
+.load-home {
+  display:flex;align-items:center;gap:10px;position:absolute;left:clamp(16px,3.5vw,56px);
+  top:max(env(safe-area-inset-top),clamp(16px,3.8vh,44px));padding:8px;min-height:44px;
+  background:transparent;border:none;color:#262521;font:500 15px/1.4 system-ui,sans-serif;
+  letter-spacing:.055em;cursor:pointer;touch-action:manipulation;
+}
+.load-home svg{transition:transform .2s}
+.load-home:hover svg{transform:translateX(-4px)}
+.load-home:focus-visible{outline:1px solid currentColor;outline-offset:3px;border-radius:4px}
