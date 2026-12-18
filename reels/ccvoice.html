@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CC Voice · iOS 智能陪伴应用 · 冯云琪</title>
 <link rel="icon" href="ccvoice/fox.svg">
-<link rel="stylesheet" href="ccvoice-ui.css?v=5">
+<link rel="stylesheet" href="ccvoice-ui.css?v=film1">
 </head>
 <body class="ccv-page">
 <header class="ccv-header"><a href="../index.html?v=1216cc1" aria-label="返回作品集首页">← 作品集首页</a><span class="ccv-sign">Yunqi Feng</span><span class="ccv-mobile-name">CC Voice</span></header>
@@ -14,8 +14,27 @@
 <h1>CC <i>Voice</i><span>.</span></h1>
 <h2>iOS 智能陪伴应用</h2>
 <p>CC 会在提醒交作业前核对提交记录，在聊起旧约定时找回原话。我还做了「查岗」截屏和屏幕共享。一起看电影时，CC 能跟着已经播到的画面和字幕发弹幕。</p>
-<p class="ccv-byline"><span class="ccv-role">冯云琪　 /　 产品设计与后端开发</span><br>Python · SQLite · SwiftUI · WebKit · ActivityKit<br>首页、聊天与「我们」的日夜界面，内容均为示例。</p>
+<p class="ccv-byline"><span class="ccv-role">冯云琪　 /　 产品设计与后端开发</span><br>Python · SQLite · SwiftUI · WebKit · ActivityKit</p>
 </section>
+<section class="ccv-film" aria-label="CC Voice 产品宣传片">
+  <div class="ccv-player">
+    <video poster="ccvoice.jpg" preload="metadata" controls playsinline aria-label="CC Voice 产品宣传片，中文旁白与字幕" src="ccvoice.mp4"></video>
+    <button class="ccv-start" type="button" hidden aria-label="播放 CC Voice 宣传片，2 分 33 秒"><span><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 1 L15 8 L3 15Z" fill="currentColor"/></svg>播放宣传片<time>02:33</time></span></button>
+  </div>
+  <div class="ccv-seek" role="group" aria-label="宣传片章节" hidden>
+    <button type="button" data-time="22.65"><time>00:23</time>学习监督</button>
+    <button type="button" data-time="51.9"><time>00:52</time>长期记忆</button>
+    <button type="button" data-time="73.2"><time>01:13</time>语音通话</button>
+  </div>
+</section>
+</div>
+<section class="ccv-views">
+ <header>
+  <small>界面设计　 /　 iOS</small>
+  <h2>从清晨到夜晚</h2>
+  <p>白天，海面上有一艘帆船。入夜后，灯塔和火车的车窗亮起来。</p>
+  <p>首页、聊天与「我们」的日夜界面，内容均为示例。</p>
+ </header>
 <section class="ccv-board" aria-label="CC Voice 日间与夜间界面对照">
   <div class="ccv-gallery">
    <figure class="ccv-phone" data-mode="day" data-screen="home" role="img" aria-label="CC Voice 首页 · 日间">
@@ -144,7 +163,7 @@
    </figure>
   </div>
  </section>
-</div>
+</section>
 <section class="ccv-story" aria-label="CC Voice 产品功能">
   <section class="ccv-chapter">
    <header><small>01　/　学习监督</small><h2>两份作业周五截止，该提醒哪一份？</h2></header>
@@ -219,4 +238,25 @@
   </section>
  </section>
 </main>
+<script>
+(() => {
+ const film=document.querySelector('.ccv-film');
+ const v=film.querySelector('video'), launch=film.querySelector('.ccv-start');
+ const seek=film.querySelector('.ccv-seek');
+ if(!v.canPlayType('video/mp4')) return;
+ function cover(show){launch.hidden=!show;v.controls=!show}
+ cover(true);
+ seek.hidden=false;
+ async function play(from){
+   cover(false);
+   if(from!==undefined) v.currentTime=from;
+   try {await v.play()} catch(e){if(e.name!=='AbortError') v.controls=true}
+ }
+ launch.onclick=()=>play(0);
+ for(const btn of seek.querySelectorAll('button')) btn.onclick=()=>play(+btn.dataset.time);
+ v.onplay=()=>cover(false);
+ v.onended=()=>{v.load();cover(true)};
+ window.addEventListener('pagehide',()=>v.pause());
+})();
+</script>
 </body></html>

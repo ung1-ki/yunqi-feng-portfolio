@@ -57,7 +57,7 @@
         stop();
         key = d.key;
         video.poster = d.poster || d.base + '.jpg';
-        video.src = d.base + '.mp4';
+        video.src = d.src || d.base + '.mp4';
         video.setAttribute('aria-label', d.label);
         video.load();
         if (direct) direct.href = solo ? video.src : d.page;
