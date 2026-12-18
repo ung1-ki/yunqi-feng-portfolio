@@ -1597,7 +1597,7 @@ The animation's warm tone and playful visual design are intended to make this me
      <button type="button" class="yc-play" aria-label="播放A Love in Tavis · 先导片" hidden><span><i></i>播放先导片　00:38</span></button>
     </div>
     <div class="yc-foot"><span class="yc-playing" aria-live="polite">先导片　/　00:38</span><button type="button" class="yc-audio" hidden>开启声音 ♪</button><a class="yc-direct" target="_blank" rel="noopener" href="./reels/a-love-in-tavis.html?cut=trailer">独立播放页 ↗</a></div>
-     <section class="sr-examples" aria-label="Shotroom 成片示例" hidden><div class="sr-head"><strong>Shotroom 成片示例</strong><button type="button" hidden>↶ 回到宣传片</button></div><div class="sr-picks"><button type="button" data-example="light" data-story="《借光》由两段 30 秒的可灵视频接成。Shotroom 自动把上一段尾帧交给下一段，省去我手动截帧和上传的步骤。修订时，Agent 延续弦乐、提前引入齿轮声，保留原来的撞击时刻。" aria-label="播放《借光》 · 自动接帧与声音衔接" aria-pressed="false"><figure><img alt="" loading="lazy" src="./reels/shotroom-light.jpg"><time>01:00</time></figure><b>借光</b><small>接帧与声音衔接</small></button>
+     <section class="sr-examples" aria-label="Shotroom 成片示例" hidden><div class="sr-head"><strong>Shotroom 成片示例</strong><button type="button" hidden>↶ 回到宣传片</button></div><div class="sr-picks"><button type="button" data-example="light" data-story="《借光》由两段 30 秒的可灵视频接成。Shotroom 自动把上一段尾帧交给下一段，省去我手动截帧和上传的步骤。精剪时，Shotroom 自动延续弦乐，让齿轮底声提前进入，同时保持撞击声与画面同步。" aria-label="播放《借光》 · 自动接帧与声音衔接" aria-pressed="false"><figure><img alt="" loading="lazy" src="./reels/shotroom-light.jpg"><time>01:00</time></figure><b>借光</b><small>接帧与声音衔接</small></button>
 <button type="button" data-example="inch" data-story="Shotroom 把试剪版、纯文字版和对应的提示词放在一起。我能直接对比动作、标记定稿，Agent 下次改片时也能找到选中版本的提示词。" aria-label="播放《偏一寸》 · 版本对比" aria-pressed="false"><figure><img alt="" loading="lazy" src="./reels/shotroom-inch.jpg"><time>00:30</time></figure><b>偏一寸</b><small>版本对比</small></button>
 <button type="button" data-example="mask" data-story="Agent 调用 Shotroom，把选好的首尾帧和动作提示词一次发给可灵，省去逐张上传的步骤。我按「日漫」和「霓虹」筛选，就能找回原画和生图提示词，沿用女刀客的造型。" aria-label="播放《破相》 · 资产复用" aria-pressed="false"><figure><img alt="" loading="lazy" src="./reels/shotroom-mask.jpg"><time>00:30</time></figure><b>破相</b><small>资产复用</small></button>
 <button type="button" data-example="returns" data-story="Shotroom 按剧本自动拼好 14 个镜头，我直接在粗剪里发现第 3 镜的睡眠动作太僵。Agent 只替换这一镜，再调用 Gemini 复检，其余 13 镜不用重做。" aria-label="播放《人类退货处》 · 自动粗剪与返工" aria-pressed="false"><figure><img alt="" loading="lazy" src="./reels/shotroom-returns.jpg"><time>01:36</time></figure><b>人类退货处</b><small>自动粗剪与返工</small></button>
@@ -1615,7 +1615,7 @@ The animation's warm tone and playful visual design are intended to make this me
     <h4>从《塔维斯》的餐桌戏开始</h4><p>两个人隔多远，哪一次对视多停一秒？我把分镜、表演和精剪经验写成三个 Skill。Shotroom 用 SQLite 按片保存人物、服装、场景、道具和逐镜提示词，方便我按标签查找，随时接着改。</p>
     <h4>Agent 如何接着上一次往下做</h4><p>Shotroom 通过 MCP 连接 LibTV，保存生成任务编号。Agent 可以续查进度、取回视频，按剧本拼出粗剪，再让 Gemini 对照画面、声音和剧本审片。需要返工时，只在授权范围内替换问题镜头。我也能手动调整顺序和剪切点，另存 MP4。</p>
     <h4>《借光》　/　两段戏，一个动作</h4><p>第一段结束时，修灯师正举臂挡住琴管。Shotroom 自动截取尾帧，交给可灵作为下一段的首帧。我根据她的手臂位置调整反击方向，让动作跨过第 30 秒。</p>
-    <h4>声音如何跨过剪切点</h4><p>这次我和 Agent 单独调整了音轨。前段弦乐多留约两秒，后段齿轮声提前半秒进入，撞击声仍与画面同步。弦乐延续的处理也写进了精剪流程。</p>
+    <h4>Shotroom 如何自动衔接声音</h4><p>Shotroom 在精剪时自动检查声音接缝。《借光》第 30 秒，前段弦乐延续约 2 秒，后段齿轮底声提前 0.5 秒进入，撞击声仍落在画面受力的瞬间。</p>
     <p class="yc-meta">独立设计与开发　 /　 AI 影像制作工具</p>
   </div></div>
   </div>
@@ -1767,7 +1767,7 @@ The animation's warm tone and playful visual design are intended to make this me
     <script src="./reels/mobile-home.js?v=1"></script>
     <script src="./reels/sections.js?v=4"></script>
     <script src="./reels/weibo-mobile.js?v=1216w3"></script>
-    <script src="./reels/cinema.js?v=cut5f86e0"></script>
+    <script src="./reels/cinema.js?v=join8f182e83"></script>
     <script src="./reels/exhibit-photos.js?v=3"></script>
     <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
     <script src="./reels/joyy-touch.js?v=4"></script>
