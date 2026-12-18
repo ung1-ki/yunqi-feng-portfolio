@@ -29,6 +29,7 @@
       gallery.querySelector('.sr-head button').hidden = !showing;
       const caption = gallery.querySelector('.sr-desc');
       caption.hidden = !showing;
+      gallery.querySelector('.sr-listen').hidden = showing !== 'light';
       examples.forEach(el => {
         const on = el.dataset.example === showing;
         el.setAttribute('aria-pressed',String(on));
@@ -47,9 +48,9 @@
       showing = el?.dataset.example || '';
       const base = (solo ? '' : './reels/')+'shotroom'+(showing ? '-'+showing : '');
       const title = el ? el.querySelector('b').textContent : '宣传片';
-      const duration = el ? el.querySelector('time').textContent : '01:39';
-      video.poster = base+'.jpg';
-      video.src = base+'.mp4'+(showing ? '' : '?v=voice2');
+      const duration = el ? el.querySelector('time').textContent : '02:25';
+      video.poster = base+'.jpg'+(showing ? '' : '?v=studio4');
+      video.src = base+'.mp4'+(showing ? '' : '?v=studio4');
       video.setAttribute('aria-label','Shotroom · '+title);
       video.load();
       foot.textContent = title+'　/　'+duration;
@@ -62,6 +63,17 @@
       if (clicked && video.getBoundingClientRect().top < 0) video.scrollIntoView({block:'center'});
     }
     if (gallery) {
+      gallery.querySelector('.sr-listen').addEventListener('click', () => {
+        if (showing !== 'light') return;
+        video.muted = false;
+        if (!video.volume) video.volume = 1;
+        if (cue) video.removeEventListener('loadedmetadata', cue);
+        cue = () => { if (showing === 'light') video.currentTime = 26; };
+        if (video.readyState >= 1) cue();
+        else video.addEventListener('loadedmetadata', cue, {once:true});
+        start();
+        video.scrollIntoView({block:'center'});
+      });
       examples.forEach(el=>el.addEventListener('click',()=>screen(el,true)));
       gallery.querySelector('.sr-head button').addEventListener('click',()=>screen(null,true));
     }

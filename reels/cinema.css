@@ -137,7 +137,7 @@
 .sr-head strong{font-weight:500;letter-spacing:.1em;font-size:14px}
 .sr-head small{margin-left:12px;color:var(--yc-warm);font:italic 15px Georgia,serif}
 .yc .sr-head button{font-size:13px;color:var(--yc-warm);border-bottom:1px solid currentColor}
-.sr-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1vw,16px)}
+.sr-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
 .yc .sr-picks button{min-width:0;display:grid;align-content:start;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--yc-rule);line-height:1.35}
 .sr-picks button[aria-pressed=true]{color:var(--yc-warm);border-color:var(--yc-warm);box-shadow:0 1px var(--yc-warm)}
 .sr-picks figure{position:relative;overflow:hidden;aspect-ratio:16/9;background:#101014;margin:0 0 5px;width:100%}
@@ -162,4 +162,13 @@
  .yc .sr-head{padding:10px 0}
  .yc .sr-desc{font-size:13px}
  .yc-workflow .yc-chapters button{font-size:11px}
+}
+
+.yc .sr-listen{color:var(--yc-warm);font-size:14px;min-height:42px;margin-top:6px}
+.yc .sr-listen:hover,.yc .sr-listen:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.yc .sr-listen:not([hidden])+.sr-desc{margin-top:0}
+@media(max-width:620px){
+ .yc .sr-picks,.yc-workflow .yc-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+ .yc .sr-picks figure{aspect-ratio:16/9}
+ .yc-workflow .yc-chapters button{text-align:left;font-size:12px;padding:6px 0}
 }
