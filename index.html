@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="./reels/films.css?v=3">
 <link rel="stylesheet" href="./reels/sections.css?v=1216w2">
 <link rel="stylesheet" href="./reels/weibo-mobile.css?v=1216w3" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
-<link rel="stylesheet" href="./reels/cinema.css?v=2">
+<link rel="stylesheet" href="./reels/cinema.css?v=shotroom1">
 <link rel="stylesheet" href="./reels/exhibit-photos.css?v=3">
     <link rel="stylesheet" href="./reels/ccvoice-ui.css?v=5">
 <link rel="stylesheet" href="./reels/mobile-home.css?v=1" media="(max-width: 767px), (max-width: 900px) and (pointer: coarse)">
@@ -634,6 +634,7 @@
     </div></details>
 <details name="collection"><summary><span>剧本与创作</span><img width="96" height="60" loading="lazy" decoding="async" src="./reels/cover-tavis.jpg" alt=""><i aria-hidden="true"></i></summary><div class="projects">
       <a class="project" href="./reels/a-love-in-tavis.html?cut=trailer"><img width="96" height="60" loading="lazy" decoding="async" src="./reels/cover-tavis.jpg" alt=""><span><b lang="en">A Love in Tavis</b><small>英文剧本 · 先导片 · AIGC 成片</small></span><i aria-hidden="true">↗</i></a>
+      <a class="project" href="./reels/shotroom.html"><img width="96" height="60" loading="lazy" decoding="async" src="./reels/shotroom.jpg" alt=""><span><b lang="en">Shotroom</b><small>我的AI自动化工作流</small></span><i aria-hidden="true">↗</i></a>
       <a class="project" href="https://electricdreams.show/p/yunqi-feng" target="_blank" rel="noopener"><img width="96" height="60" loading="lazy" decoding="async" src="./reels/cover-exhibition.jpg?v=2" alt=""><span><b lang="en">Electric Dreams</b><small>展览作品集</small></span><i aria-hidden="true">↗</i></a>
     </div></details>
 </div><div class="contact">
@@ -662,7 +663,7 @@
                 </a>
                 <a href="#script" class="hero-nav-item">
                     <span class="nav-text-en">Script</span>
-                    <span class="nav-text-cn">剧本与成片<span class="yc-tease">A Love in Tavis</span></span>
+                    <span class="nav-text-cn">剧本与成片<span class="yc-tease">A Love in Tavis · Shotroom</span></span>
                 </a>
             </div>
 
@@ -1587,6 +1588,9 @@ The animation's warm tone and playful visual design are intended to make this me
      </button>
      <button type="button" data-key="feature" data-base="./reels/a-love-in-tavis" data-page="./reels/a-love-in-tavis.html" data-label="A Love in Tavis · 完整版" aria-pressed="false">
       <img alt="" src="./reels/a-love-in-tavis.jpg"><span><b>完整版</b><small>Full film　10:21</small></span>
+     </button>
+     <button type="button" data-key="shotroom" data-base="./reels/shotroom" data-page="./reels/shotroom.html" data-label="Shotroom · 我的AI自动化工作流" data-duration="01:39" aria-pressed="false">
+      <img alt="" src="./reels/shotroom.jpg"><span><b lang="en">Shotroom</b><small>我的AI自动化工作流</small></span>
      </button></div>
     <div class="yc-player">
      <video controls playsinline preload="none" poster="./reels/tavis-trailer.jpg" aria-label="A Love in Tavis · 先导片" src="./reels/tavis-trailer.mp4"></video>
@@ -1600,6 +1604,13 @@ The animation's warm tone and playful visual design are intended to make this me
     <p class="yc-plot">特工 Tiffany 冒充失忆的反叛军首领 Zane 的妻子，试图套出卧底的代号。等他开始记起过去，她已分不清这段婚姻里，究竟是谁在试探谁。</p>
     <h4>制作手记　 /　 PROCESS</h4><p>这部十页英文剧本的悬念，从一句“我们结婚一年了”开始。Tiffany 得编出两个人的过去，Zane 则要决定相信多少。我用 LibTV 制作影像，把闪回剪进两人的对视和停顿之间，逐次补全这段记忆。</p>
     <p class="yc-meta">Screenplay & AIGC Film　 /　 LibTV</p><div class="yc-more"><button type="button" data-read>翻阅剧本 ↓</button><a href="./scripts/A%20Love%20in%20Tavis.pdf" target="_blank" rel="noopener">英文剧本 PDF ↗</a></div>
+  </div><div class="yc-note" data-note="shotroom" hidden>
+    <p class="yc-kind">我的AI自动化工作流</p><h3 lang="en">Shotroom</h3>
+    <p class="yc-plot">“她开始动心了。”这句话怎么拍？我把它拆成三个动作。她停下手里的活，抬头和他对视一秒，又把目光移回绷带上。</p>
+    <h4>我的拆镜方法　 /　 SKILL</h4><p>我把拆镜经验写成自用 Skill，让 Gemini 3.5 Flash 担任分镜导演和场记。它把情绪写成动作，为每一镜设计景别和运镜，也会核对造型和伏笔的揭晓顺序。</p>
+    <h4>本地资产库　 /　 SQLite</h4><p>我用 SQLite 管理角色、服装、场景和道具。搜到蒂芙尼的造型后，多镜可以共用一套参考图。图片和提示词可以按镜头打包，也能通过 MCP 送到 LibTV 画布。</p>
+    <h4>多模态检查　 /　 Gemini</h4><p>原片切镜后，Shotroom 从每镜抽取三帧。Gemini 对照角色参考图和相邻镜头，指出发型、衣领等细节的疑似变化。我复查这些镜头，再按剧本顺序导出粗剪。</p>
+    <p class="yc-meta">独立设计与开发　 /　 AI 影像制作工具</p>
   </div></div>
   </div>
  </article>
@@ -1750,7 +1761,7 @@ The animation's warm tone and playful visual design are intended to make this me
     <script src="./reels/mobile-home.js?v=1"></script>
     <script src="./reels/sections.js?v=4"></script>
     <script src="./reels/weibo-mobile.js?v=1216w3"></script>
-    <script src="./reels/cinema.js?v=3"></script>
+    <script src="./reels/cinema.js?v=shotroom1"></script>
     <script src="./reels/exhibit-photos.js?v=3"></script>
     <script src="joyy-infinite-gallery.js?v=20260805-joyymarquee2"></script>
     <script src="./reels/joyy-touch.js?v=4"></script>

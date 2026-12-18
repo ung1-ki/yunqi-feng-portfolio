@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shotroom · 我的AI自动化工作流 · Yunqi Feng</title>
+<meta name="description" content="冯云琪独立设计与开发的 AI 分镜工作台，以《塔维斯》为例，演示自用拆镜 Skill、SQLite 资产管理、LibTV 画布联动、Gemini 多模态检查和粗剪。">
+<meta property="og:title" content="Shotroom · 我的AI自动化工作流"><meta property="og:image" content="https://yunqifeng.cn/reels/shotroom.jpg">
+<link rel="stylesheet" href="films.css?v=3"><link rel="stylesheet" href="cinema.css?v=shotroom1">
+</head><body class="yf-film yc-standalone"><main>
+<header class="yf-top"><a class="yf-home" href="../index.html">← 作品集首页</a><span class="yf-sign">Yunqi Feng</span></header>
+<article class="yc yc-workflow" data-start="shotroom" aria-label="Shotroom · 我的AI自动化工作流">
+ <div class="yc-body">
+  <div class="yc-media">
+   <div class="yc-player">
+    <video controls playsinline preload="metadata" poster="shotroom.jpg" aria-label="Shotroom · 中文产品宣传片" src="shotroom.mp4"></video>
+    <button type="button" class="yc-play" aria-label="播放 Shotroom 宣传片" hidden><span><i></i>播放宣传片　01:39</span></button>
+   </div>
+   <div class="yc-foot"><span class="yc-playing">宣传片　/　01:39</span><button type="button" class="yc-audio" hidden>开启声音 ♪</button><a class="yc-direct" target="_blank" rel="noopener" href="shotroom.mp4">原片 ↗</a></div>
+   <div class="yc-chapters" role="group" aria-label="跳转到演示片段">
+    <button type="button" data-seek="12.24"><img alt="" src="shotroom-skill.jpg"><span>拆镜　00:12</span></button>
+    <button type="button" data-seek="49.65"><img alt="" src="shotroom-assets.jpg"><span>资产库　00:50</span></button>
+    <button type="button" data-seek="74.34"><img alt="" src="shotroom-cuts.jpg"><span>多模态　01:14</span></button>
+   </div>
+  </div>
+  <div class="yc-copy"><div class="yc-note" data-note="shotroom">
+    <p class="yc-kind">我的AI自动化工作流</p><h3 lang="en">Shotroom</h3>
+    <p class="yc-plot">“她开始动心了。”这句话怎么拍？我把它拆成三个动作。她停下手里的活，抬头和他对视一秒，又把目光移回绷带上。</p>
+    <h4>我的拆镜方法　 /　 SKILL</h4><p>我把拆镜经验写成自用 Skill，让 Gemini 3.5 Flash 担任分镜导演和场记。它把情绪写成动作，为每一镜设计景别和运镜，也会核对造型和伏笔的揭晓顺序。</p>
+    <h4>本地资产库　 /　 SQLite</h4><p>我用 SQLite 管理角色、服装、场景和道具。搜到蒂芙尼的造型后，多镜可以共用一套参考图。图片和提示词可以按镜头打包，也能通过 MCP 送到 LibTV 画布。</p>
+    <h4>多模态检查　 /　 Gemini</h4><p>原片切镜后，Shotroom 从每镜抽取三帧。Gemini 对照角色参考图和相邻镜头，指出发型、衣领等细节的疑似变化。我复查这些镜头，再按剧本顺序导出粗剪。</p>
+    <p class="yc-meta">独立设计与开发　 /　 AI 影像制作工具</p>
+  </div></div>
+ </div>
+</article>
+<footer><span>YUNQI FENG　/　SCREENPLAY</span><a data-next href="a-love-in-tavis.html">A Love in Tavis　↗</a></footer>
+</main><script src="cinema.js?v=shotroom1"></script></body></html>

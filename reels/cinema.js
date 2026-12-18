@@ -62,12 +62,13 @@
         video.load();
         if (direct) direct.href = solo ? video.src : d.page;
         launch.setAttribute('aria-label', '播放' + d.label);
-        const time = item.querySelector('small').textContent.split('　').pop();
+        const time = d.duration || item.querySelector('small').textContent.split('　').pop();
         const name = d.label.split(' · ').slice(1).join(' · ');
         launch.querySelector('span').lastChild.nodeValue = '播放' + (script ? name : '短片') + '　' + time;
         foot.textContent = name + '　/　' + time;
         choices.forEach(c => c.setAttribute('aria-pressed', String(c === item)));
-        if (notes.length > 1) notes.forEach(n => { n.hidden = n.dataset.note !== key; });
+        const noteKey = script && key === 'feature' ? 'trailer' : key;
+        if (notes.length > 1) notes.forEach(n => { n.hidden = n.dataset.note !== noteKey; });
         if (solo && script && /^https?:$/.test(location.protocol)) {
           const url = new URL(location.href);
           if (key === 'trailer') url.searchParams.set('cut', key);
@@ -109,6 +110,10 @@
     });
     if (page) {
       controls(false);
+      if (script && params.get('project') === 'shotroom') {
+        const entry = choices.find(c => c.dataset.key === 'shotroom');
+        if (entry) select(entry, false);
+      }
       if (page.id==='modeling-page' && params.get('project')==='hidden-here') {
         select(choices.find(c=>c.dataset.key==='here'), false);
       }
@@ -142,6 +147,7 @@
     const mobile = matchMedia('(max-width:767px), (max-width:900px) and (pointer:coarse)');
     if (mobile.matches) {
       const slugs = {script:'a-love-in-tavis.html?cut=trailer',film:'dream-life.html',modeling:'little-things-island.html'};
+      if (open === 'script' && params.get('project') === 'shotroom') slugs.script='shotroom.html';
       if (open === 'modeling' && ['gulugulu','hidden-here'].includes(params.get('project'))) slugs.modeling=params.get('project')+'.html';
       location.replace('./reels/' + slugs[open]);
       return;
@@ -151,7 +157,7 @@
       if (location.protocol === 'file:') return;
       const url = new URL(location.href);
       url.searchParams.delete('section');
-      if (['gulugulu','hidden-here'].includes(url.searchParams.get('project'))) url.searchParams.delete('project');
+      if (['gulugulu','hidden-here','shotroom'].includes(url.searchParams.get('project'))) url.searchParams.delete('project');
       history.replaceState(history.state, '', url);
     }, {once:true});
   }
