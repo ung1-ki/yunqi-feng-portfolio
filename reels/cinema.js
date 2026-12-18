@@ -18,6 +18,54 @@
     const notes = stage.querySelectorAll('[data-note]');
     let key = stage.dataset.start;
     let playId = 0;
+    const gallery = stage.querySelector('.sr-examples');
+    const examples = [...stage.querySelectorAll('[data-example]')];
+    const chapters = stage.querySelector('.yc-chapters');
+    let showing = '';
+    function syncExamples() {
+      if (!gallery) return;
+      gallery.hidden = key !== 'shotroom';
+      if (chapters) chapters.hidden = !!showing;
+      gallery.querySelector('.sr-head button').hidden = !showing;
+      const caption = gallery.querySelector('.sr-desc');
+      caption.hidden = !showing;
+      examples.forEach(el => {
+        const on = el.dataset.example === showing;
+        el.setAttribute('aria-pressed',String(on));
+        if (on) caption.textContent = el.dataset.story;
+      });
+      if (solo && !gallery.hidden && /^https?:$/.test(location.protocol)) {
+        const link = new URL(location.href);
+        if (showing) link.searchParams.set('example',showing);
+        else link.searchParams.delete('example');
+        history.replaceState(history.state,'',link);
+      }
+    }
+    function screen(el, clicked) {
+      stop();
+      if (cue) video.removeEventListener('loadedmetadata', cue);
+      showing = el?.dataset.example || '';
+      const base = (solo ? '' : './reels/')+'shotroom'+(showing ? '-'+showing : '');
+      const title = el ? el.querySelector('b').textContent : '宣传片';
+      const duration = el ? el.querySelector('time').textContent : '01:39';
+      video.poster = base+'.jpg';
+      video.src = base+'.mp4'+(showing ? '' : '?v=voice2');
+      video.setAttribute('aria-label','Shotroom · '+title);
+      video.load();
+      foot.textContent = title+'　/　'+duration;
+      launch.setAttribute('aria-label','播放'+title);
+      launch.querySelector('span').lastChild.nodeValue = '播放'+title+'　'+duration;
+      if (direct) direct.href = solo ? video.src : './reels/shotroom.html'+(showing ? '?example='+showing : '');
+      syncExamples();
+      if (clicked) video.muted=false;
+      start();
+      if (clicked && video.getBoundingClientRect().top < 0) video.scrollIntoView({block:'center'});
+    }
+    if (gallery) {
+      examples.forEach(el=>el.addEventListener('click',()=>screen(el,true)));
+      gallery.querySelector('.sr-head button').addEventListener('click',()=>screen(null,true));
+    }
+
     function sound() {
       const muted = video.muted || !video.volume;
       audio.textContent = muted ? '开启声音 ♪' : '关闭声音 ♪';
@@ -53,9 +101,11 @@
     }
     function select(item, autoplay = true) {
       const d = item.dataset;
-      if (d.key !== key) {
+      if (d.key !== key || showing) {
         stop();
         key = d.key;
+        showing = '';
+        syncExamples();
         video.poster = d.poster || d.base + '.jpg';
         video.src = d.src || d.base + '.mp4';
         video.setAttribute('aria-label', d.label);
@@ -136,7 +186,9 @@
         new MutationObserver(() => { if (!viewer.hidden) stop(); }).observe(viewer,{attributes:true,attributeFilter:['hidden']});
       }
     } else if (solo) {
-      if (script && params.get('cut') === 'trailer') select(choices[0]);
+      const example = examples.find(el => el.dataset.example === params.get('example'));
+      if (example) screen(example,false);
+      else if (script && params.get('cut') === 'trailer') select(choices[0]);
       else start();
     }
     window.addEventListener('pagehide', stop);

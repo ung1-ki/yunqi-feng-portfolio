@@ -130,3 +130,36 @@
  #script .yc-script .yc-nav button{display:block}
  #script .yc-script .yc-nav img{display:block;width:100%;height:76px;margin-bottom:7px}
 }
+
+
+/* Short films made with Shotroom */
+.yc .sr-head{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--yc-rule);padding:16px 0 12px}
+.sr-head strong{font-weight:500;letter-spacing:.1em;font-size:14px}
+.sr-head small{margin-left:12px;color:var(--yc-warm);font:italic 15px Georgia,serif}
+.yc .sr-head button{font-size:13px;color:var(--yc-warm);border-bottom:1px solid currentColor}
+.sr-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1vw,16px)}
+.yc .sr-picks button{min-width:0;display:grid;align-content:start;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--yc-rule);line-height:1.35}
+.sr-picks button[aria-pressed=true]{color:var(--yc-warm);border-color:var(--yc-warm);box-shadow:0 1px var(--yc-warm)}
+.sr-picks figure{position:relative;overflow:hidden;aspect-ratio:16/9;background:#101014;margin:0 0 5px;width:100%}
+.sr-picks img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.sr-picks figure:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#000b)}
+.sr-picks time{position:absolute;z-index:1;bottom:9%;right:7%;font:12px/1 Arial;color:white}
+.sr-picks time:before{content:"";display:inline-block;border:4px solid transparent;border-left:6px solid white}
+.sr-picks button:hover img{transform:scale(1.05)}
+.sr-picks b{font-size:16px;font-weight:500;letter-spacing:.04em}
+.sr-picks small{font-size:12px;color:#e5d9d3;letter-spacing:.025em}
+.yc .sr-desc{font-size:14px;color:#f8ece4;margin:12px 0 4px;line-height:1.8}
+.yc-workflow .yc-chapters{display:flex;justify-content:space-between;margin:0 0 12px}
+.yc-workflow .yc-chapters button{font-size:12px;letter-spacing:.03em;padding:4px 0;outline:none;color:#e3d4c8}
+.yc-workflow .yc-chapters button:is(:focus-visible,.yc-current,:hover){color:var(--yc-warm);text-decoration:underline;text-underline-offset:4px}
+.yc [data-note="shotroom"] h4+p{margin-bottom:18px}
+@media(max-width:600px){
+ .yc .sr-picks button{gap:4px}
+ .sr-picks figure{aspect-ratio:1.46}
+ .sr-picks b{font-size:14px;letter-spacing:0}
+ .sr-picks small{font-size:11px;letter-spacing:0}
+ .sr-picks time{font-size:10px}
+ .yc .sr-head{padding:10px 0}
+ .yc .sr-desc{font-size:13px}
+ .yc-workflow .yc-chapters button{font-size:11px}
+}
