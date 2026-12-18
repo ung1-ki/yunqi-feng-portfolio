@@ -49,8 +49,8 @@
       const base = (solo ? '' : './reels/')+'shotroom'+(showing ? '-'+showing : '');
       const title = el ? el.querySelector('b').textContent : '宣传片';
       const duration = el ? el.querySelector('time').textContent : '02:21';
-      video.poster = base+'.jpg'+(showing ? '' : '?v=motion5');
-      video.src = base+'.mp4'+(showing ? '' : '?v=motion5');
+      video.poster = base+'.jpg'+(showing ? '' : '?v=cut5f86e0');
+      video.src = base+'.mp4'+(showing ? '' : '?v=cut5f86e0');
       video.setAttribute('aria-label','Shotroom · '+title);
       video.load();
       foot.textContent = title+'　/　'+duration;
