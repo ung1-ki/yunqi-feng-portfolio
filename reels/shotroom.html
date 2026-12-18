@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shotroom · 我的AI自动化工作流 · Yunqi Feng</title>
-<meta name="description" content="冯云琪独立开发的 Shotroom，展示 Agent 调用 AI 影像工作流制作的三支短片《偏一寸》《破相》《人类退货处》，涵盖纯文字、首尾帧与多镜头自动粗剪。">
+<meta name="description" content="冯云琪独立开发的 Shotroom。通过《偏一寸》《破相》《人类退货处》展示创作者和 Agent 如何对比版本、复用资产、自动粗剪与单镜返工。">
 <meta property="og:title" content="Shotroom · 我的AI自动化工作流"><meta property="og:image" content="https://yunqifeng.cn/reels/shotroom.jpg">
 <link rel="stylesheet" href="films.css?v=3"><link rel="stylesheet" href="cinema.css?v=examples1">
 </head><body class="yf-film yc-standalone"><main>
@@ -16,18 +16,17 @@
    </div>
    <div class="yc-foot"><span class="yc-playing">宣传片　/　01:39</span><button type="button" class="yc-audio" hidden>开启声音 ♪</button><a class="yc-direct" target="_blank" rel="noopener" href="shotroom.mp4?v=voice2">原片 ↗</a></div>
    <div class="yc-chapters" role="group" aria-label="跳转到宣传片章节"><button type="button" data-seek="12.24">00:12　拆镜</button><button type="button" data-seek="49.65">00:50　资产库</button><button type="button" data-seek="74.34">01:14　多模态审片</button></div>
-   <section class="sr-examples" aria-label="Shotroom 成片示例"><div class="sr-head"><strong>成片示例<small>Selected films</small></strong><button type="button" hidden>↶ 回到宣传片</button></div><div class="sr-picks"><button type="button" data-example="inch" data-story="她冲向巨兽，刀锋却偏了一寸。Agent 把这个转折写进一段动作提示词，交给可灵 4.5 一次生成。没有预设分镜图，镜头跟着刀锋从对峙转向和解。" aria-label="播放《偏一寸》 · 纯文字生成" aria-pressed="false"><figure><img alt="" loading="lazy" src="shotroom-inch.jpg"><time>00:30</time></figure><b>偏一寸</b><small>纯文字生成</small></button>
-<button type="button" data-example="mask" data-story="女刀客要在列车抵达前劈开傩面。Agent 从两组 Midjourney V8.2 原画中选出起手和收刀的姿态，用文字描述中间的攻防，让可灵 4.5 自由安排切镜和运镜。" aria-label="播放《破相》 · MJ 首尾帧" aria-pressed="false"><figure><img alt="" loading="lazy" src="shotroom-mask.jpg"><time>00:30</time></figure><b>破相</b><small>MJ 首尾帧</small></button>
-<button type="button" data-example="returns" data-story="机器人想退掉打鼾的人类。Gemini 把剧本拆成 14 镜，Shotroom 按剧本顺序自动拼成粗剪。我提出睡眠动作和音乐衔接问题后，Agent 调整镜头与声音，再交给 Gemini 复检。这里展示的是修订版。" aria-label="播放《人类退货处》 · 剧本自动粗剪" aria-pressed="false"><figure><img alt="" loading="lazy" src="shotroom-returns.jpg"><time>01:36</time></figure><b>人类退货处</b><small>剧本自动粗剪</small></button>
+   <section class="sr-examples" aria-label="Shotroom 成片示例"><div class="sr-head"><strong>Shotroom 成片示例</strong><button type="button" hidden>↶ 回到宣传片</button></div><div class="sr-picks"><button type="button" data-example="inch" data-story="Shotroom 把试剪版、纯文字版和对应的提示词放在一起。我能直接对比动作、标记定稿，Agent 下次改片时也能找到选中版本的提示词。" aria-label="播放《偏一寸》 · 版本对比" aria-pressed="false"><figure><img alt="" loading="lazy" src="shotroom-inch.jpg"><time>00:30</time></figure><b>偏一寸</b><small>版本对比</small></button>
+<button type="button" data-example="mask" data-story="Agent 调用 Shotroom，把选好的首尾帧和动作提示词一次发给可灵，省去逐张上传的步骤。我按「日漫」和「霓虹」筛选，就能找回原画和生图提示词，沿用女刀客的造型。" aria-label="播放《破相》 · 资产复用" aria-pressed="false"><figure><img alt="" loading="lazy" src="shotroom-mask.jpg"><time>00:30</time></figure><b>破相</b><small>资产复用</small></button>
+<button type="button" data-example="returns" data-story="Shotroom 按剧本自动拼好 14 个镜头，我直接在粗剪里发现第 3 镜的睡眠动作太僵。Agent 只替换这一镜，再调用 Gemini 复检，其余 13 镜不用重做。" aria-label="播放《人类退货处》 · 自动粗剪与返工" aria-pressed="false"><figure><img alt="" loading="lazy" src="shotroom-returns.jpg"><time>01:36</time></figure><b>人类退货处</b><small>自动粗剪与返工</small></button>
 </div><p class="sr-desc" aria-live="polite" hidden></p></section>
   </div>
   <div class="yc-copy"><div class="yc-note" data-note="shotroom">
-    <p class="yc-kind">我的 AI 自动化工作流　 /　 从一句话到成片</p><h3 lang="en">Shotroom</h3>
-    <p class="yc-plot">“一个机器人想退掉它领养的人类，因为他打鼾太吵。”我想试试，只给出这样一句话，接下来能把多少工作交给 Agent？</p>
-    <h4>Agent 如何调用 Shotroom</h4><p>这三支短片都由 Agent 调用我开发的 Shotroom 制作。它通过 MCP 把提示词和参考图送到 LibTV，记录任务编号，取回成片。换个故事，Agent 不用重写上传和下载脚本，也能查到中断前做到了哪一步。</p>
-    <h4>什么时候需要拆镜？</h4><p>两支动作短片都用可灵 4.5 一次生成。《人类退货处》有 14 个镜头。我把拆镜经验写成 Skill，让 Gemini 设计分镜、对照剧本和画面审片。Shotroom 按镜头顺序自动拼接，Agent 根据审片意见和我的反馈精剪、复检。</p>
-    <h4>改片时，随时找回上一个版本</h4><p>我用 SQLite 按片管理角色、服装、场景、道具和提示词。下次想沿用《破相》的霓虹色调，我可以按标签找回首尾原画，让 Agent 先读上次的修改记录。我也能直接手剪，另存一个版本。</p>
-    <h4>下一步　 /　 一句话启动</h4><p>我希望创作者不用先写完剧本。输入一句想法，点一次开始，Agent 就能补全故事、选择制作方式，在预算内审片、返工，最后交付成片。</p>
+    <p class="yc-kind">我的 AI 自动化工作流</p><h3 lang="en">Shotroom</h3>
+    <p class="yc-plot">我开发了 Shotroom，让我和 Agent 共用一份影片档案。我负责选画面、定节奏，Agent 负责调取素材、提交生成、拼接和复检。</p>
+    <h4>创作时，我能随时回到某一版</h4><p>Shotroom 用 SQLite 按片管理角色、服装、场景、道具和提示词。我可以按标签找到素材，对照不同版本，也能自己手剪，另存新片。</p>
+    <h4>改片时，Agent 能从上次的进度继续</h4><p>我把拆镜经验写成 Skill，把上传、查进度和下载做成 Agent 可调用的工具。Shotroom 通过 MCP 连接 LibTV，保存任务编号。下载中断后，Agent 可以找回原任务，避免重复提交。</p>
+    <h4>下一步　 /　 从一句话到成片</h4><p>我希望只需输入一句创意，Agent 就能补全故事、选择制作方式，在预算内完成审片和返工。</p>
     <p class="yc-meta">独立设计与开发　 /　 AI 影像制作工具</p>
   </div></div>
  </div>
